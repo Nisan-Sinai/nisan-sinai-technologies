@@ -46,14 +46,14 @@ jobs:
     if: github.actor != 'dependabot[bot]'
     uses: Nisan-Sinai/github-workflows/.github/workflows/supabase-cloud-qa.yml@c1c2dd6f344e7bb9626d4a57885bfd0d277cd0eb # main
     with:
-      project-ref: wgkzxhonjnjqxoofipmm
+      project-ref: dlcbvvffgbxoifttqkjn
       node-version: '24'
       package-manager: npm
       install-command: npm ci
       verify-command: npm run check:data-api
     secrets:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_URL: ${{ vars.SUPABASE_CLOUD_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_CLOUD_PUBLISHABLE_KEY }}
 
   vercel:
     if: github.event_name == 'pull_request'
