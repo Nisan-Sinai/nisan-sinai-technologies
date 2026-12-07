@@ -455,7 +455,7 @@ export default function AdminDashboard({
 
     if (!accessToken || !configured) return;
 
-    await fetch(new URL("/auth/v1/logout", supabaseUrl), {
+    await fetch(new URL("/auth/v1/logout?scope=local", supabaseUrl), {
       method: "POST",
       headers: authHeaders(accessToken),
     }).catch(() => undefined);
@@ -470,7 +470,7 @@ export default function AdminDashboard({
           </Link>
           <span className="section-kicker">ADMIN SECURITY</span>
           <h1 id="admin-reset-title">בחירת סיסמה חדשה</h1>
-          <p>הקישור אומת לחשבון מנהל. בחר סיסמה חדשה וחזקה.</p>
+          <p>הסיסמה החדשה תחול גם על אותו חשבון באתר אישורי ההגעה. ייתכן שתידרש להתחבר מחדש שם.</p>
 
           <form onSubmit={updatePassword} className="admin-login-form">
             <label>
