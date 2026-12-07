@@ -42,8 +42,8 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.63.2",
-    "@cloudflare/workers-types": "5.20261013.1",
+    "@cloudflare/vite-plugin": "1.72.1",
+    "@cloudflare/workers-types": "5.20261201.1",
     "@playwright/test": "1.64.0",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "26.6.5",
@@ -62,7 +62,7 @@
     "vinext": "0.2.1",
     "vite": "8.3.4",
     "vitest": "4.1.12",
-    "wrangler": "4.150.0"
+    "wrangler": "4.171.0"
   },
   "overrides": {
     "@esbuild-kit/core-utils": {
@@ -79,8 +79,10 @@
     "zod": "4.6.7",
     "fflate": "0.8.3",
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.3"
-    }
+      "minimatch": "11.0.10"
+    },
+    "cross-spawn": "7.1.2",
+    "terser": "5.51.4"
   },
   "type": "module",
   "displayName": "ניסן סיני טכנולוגיות"
