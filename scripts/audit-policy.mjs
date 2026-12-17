@@ -244,11 +244,11 @@ export function evaluateAuditPolicy({ productionResult, fullResult, lockfile, ma
   }
   const production = validateAudit(productionResult, "Production audit");
   requireCondition(Object.keys(production.vulnerabilities).length === 0,
-    "Production dependencies must have zero advisories; no exception applies");
+    `Production dependencies must have zero advisories; no exception applies. Affected packages: ${Object.values(production.vulnerabilities).map(({ name, severity }) => `${name} (${severity})`).sort().join(", ")}`);
   const full = validateAudit(fullResult, "Full audit");
   const total = Object.keys(full.vulnerabilities).length;
   if (total === 0) return { exceptionUsed: false, affectedPackages: [] };
-  requireCondition(allowBracesDev, "Full audit has advisories; strict policy rejected them");
+  requireCondition(allowBracesDev, `Full audit has advisories; strict policy rejected them. Affected packages: ${Object.values(full.vulnerabilities).map(({ name, severity }) => `${name} (${severity})`).sort().join(", ")}`);
   validateException(full, lockfile, manifest);
   return { exceptionUsed: true, affectedPackages: Object.keys(full.vulnerabilities).sort() };
 }
@@ -272,7 +272,7 @@ export function runAuditPolicy({ argv = process.argv.slice(2), cwd = process.cwd
   const productionResult = execute(command, [...prefix, ...PRODUCTION_ARGS], options);
   const production = validateAudit(productionResult, "Production audit");
   requireCondition(Object.keys(production.vulnerabilities).length === 0,
-    "Production dependencies must have zero advisories; no exception applies");
+    `Production dependencies must have zero advisories; no exception applies. Affected packages: ${Object.values(production.vulnerabilities).map(({ name, severity }) => `${name} (${severity})`).sort().join(", ")}`);
   const fullResult = execute(command, [...prefix, ...FULL_ARGS], options);
   return evaluateAuditPolicy({ productionResult, fullResult, lockfile, manifest, allowBracesDev, now });
 }
