@@ -1,7 +1,8 @@
 # Dependency policy — approved temporary development-only risk
 
 The user explicitly approved this narrowly limited development-only risk until
-2026-11-04. `npm run audit:ci` enables that exact policy in the centrally managed
+2027-02-17 (renewed on 2026-12-17 after the previous exception expired on
+2026-11-04). `npm run audit:ci` enables that exact policy in the centrally managed
 security gate and six-hour dependency watch. This is **not** a vulnerability-free
 result. `npm run audit:prod` remains available and unchanged; the policy itself
 requires an even stricter low-threshold production audit with zero advisories.
@@ -13,7 +14,7 @@ They do not install, upgrade, or modify dependencies.
 
 ## Exact optional acceptance contract
 
-Only the explicit argument `--allow-braces-dev-until-2026-11-04` can activate the
+Only the explicit argument `--allow-braces-dev-until-2027-02-17` can activate the
 proposed temporary policy. It accepts a nonzero full audit only if every condition
 below holds; otherwise the command exits nonzero:
 
@@ -39,7 +40,7 @@ below holds; otherwise the command exits nonzero:
 5. Manifest and lock dependency declarations match. Workspaces, links, npm alias
    dependency specs, unsafe paths, unsupported graphs, and unresolved required
    edges fail closed. Alias targets cannot be omitted by removing name metadata.
-6. Current UTC time is strictly before **2026-11-04 00:00:00 UTC**. At that instant
+6. Current UTC time is strictly before **2027-02-17 00:00:00 UTC**. At that instant
    the opt-in fails even if the audits become clean, requiring removal/review of
    the stale exception. The deadline is not configurable.
 
