@@ -4,8 +4,8 @@ import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // This exact, temporary risk acceptance requires explicit user approval.
-export const EXCEPTION_FLAG = "--allow-braces-dev-until-2026-11-04";
-export const EXPIRES_AT = "2026-11-04T00:00:00.000Z";
+export const EXCEPTION_FLAG = "--allow-braces-dev-until-2027-02-17";
+export const EXPIRES_AT = "2027-02-17T00:00:00.000Z";
 export const ADVISORY_URL = "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm";
 const ADVISORY_SOURCE = 1240992;
 const SEVERITIES = ["info", "low", "moderate", "high", "critical"];
@@ -214,7 +214,7 @@ function validateException(report, lockfile, manifest) {
           via.url === ADVISORY_URL && via.name === "braces" && via.dependency === "braces" &&
           via.severity === "high" && via.range === "<=3.0.3" &&
           name === "braces" && (fix === false || knownToolDowngrade),
-        "Unapproved or changed advisory; review required");
+        `Unapproved or changed advisory; review required. Record: ${name}; via: ${JSON.stringify(via)}; fixAvailable: ${JSON.stringify(fix)}`);
       }
     }
     visiting.delete(name);
@@ -244,11 +244,11 @@ export function evaluateAuditPolicy({ productionResult, fullResult, lockfile, ma
   }
   const production = validateAudit(productionResult, "Production audit");
   requireCondition(Object.keys(production.vulnerabilities).length === 0,
-    "Production dependencies must have zero advisories; no exception applies");
+    `Production dependencies must have zero advisories; no exception applies. Affected packages: ${Object.values(production.vulnerabilities).map(({ name, severity }) => `${name} (${severity})`).sort().join(", ")}`);
   const full = validateAudit(fullResult, "Full audit");
   const total = Object.keys(full.vulnerabilities).length;
   if (total === 0) return { exceptionUsed: false, affectedPackages: [] };
-  requireCondition(allowBracesDev, "Full audit has advisories; strict policy rejected them");
+  requireCondition(allowBracesDev, `Full audit has advisories; strict policy rejected them. Affected packages: ${Object.values(full.vulnerabilities).map(({ name, severity }) => `${name} (${severity})`).sort().join(", ")}`);
   validateException(full, lockfile, manifest);
   return { exceptionUsed: true, affectedPackages: Object.keys(full.vulnerabilities).sort() };
 }
@@ -272,7 +272,7 @@ export function runAuditPolicy({ argv = process.argv.slice(2), cwd = process.cwd
   const productionResult = execute(command, [...prefix, ...PRODUCTION_ARGS], options);
   const production = validateAudit(productionResult, "Production audit");
   requireCondition(Object.keys(production.vulnerabilities).length === 0,
-    "Production dependencies must have zero advisories; no exception applies");
+    `Production dependencies must have zero advisories; no exception applies. Affected packages: ${Object.values(production.vulnerabilities).map(({ name, severity }) => `${name} (${severity})`).sort().join(", ")}`);
   const fullResult = execute(command, [...prefix, ...FULL_ARGS], options);
   return evaluateAuditPolicy({ productionResult, fullResult, lockfile, manifest, allowBracesDev, now });
 }

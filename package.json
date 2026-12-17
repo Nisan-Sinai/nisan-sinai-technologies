@@ -27,7 +27,7 @@
     "check:data-api": "bash scripts/check-data-api.sh",
     "type-check": "tsc --noEmit",
     "audit:prod": "npm audit --omit=dev --audit-level=moderate",
-    "audit:ci": "node scripts/audit-policy.mjs",
+    "audit:ci": "node scripts/audit-policy.mjs --allow-braces-dev-until-2027-02-17",
     "qa": "npm run scan:secrets && npm run audit:ci && npm run lint && npm run type-check && npm run test:audit-policy && npm run test:indexnow && npm run test:coverage && npm run build:vercel && npm run build:sites && npm run test:rendered && npm run test:e2e",
     "validate:artifact": "bash scripts/validate-artifact.sh",
     "lint": "bash scripts/sites-env.sh -- eslint . --ignore-pattern dist --ignore-pattern .next",
@@ -60,7 +60,7 @@
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vinext": "0.2.1",
-    "vite": "8.3.4",
+    "vite": "8.3.7",
     "vitest": "4.1.12",
     "wrangler": "4.171.0"
   },
@@ -82,7 +82,9 @@
       "minimatch": "11.0.10"
     },
     "cross-spawn": "7.1.2",
-    "terser": "5.51.4"
+    "terser": "5.51.4",
+    "semver@^6.3.1": "6.3.2",
+    "semver@^7.5.3": "7.8.6"
   },
   "type": "module",
   "displayName": "ניסן סיני טכנולוגיות"

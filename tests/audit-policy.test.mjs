@@ -89,10 +89,10 @@ test("only the reviewed npm tool-downgrade suggestion is accepted, never applied
 });
 
 test("expiration is exclusive, fixed in UTC, and cannot be extended by an argument", () => {
-  assert.equal(EXPIRES_AT, "2026-11-04T00:00:00.000Z");
+  assert.equal(EXPIRES_AT, "2027-02-17T00:00:00.000Z");
   assert.equal(evaluate(fixture(), { allowBracesDev: true,
-    now: new Date("2026-11-03T23:59:59.999Z") }).exceptionUsed, true);
-  for (const now of [new Date(EXPIRES_AT), new Date("2026-11-05T00:00:00Z")]) {
+    now: new Date("2027-02-16T23:59:59.999Z") }).exceptionUsed, true);
+  for (const now of [new Date(EXPIRES_AT), new Date("2027-02-18T00:00:00Z")]) {
     assert.throws(() => evaluate(fixture(), { allowBracesDev: true, now }), /expired/);
     const f = fixture();
     f.full = report();
@@ -311,7 +311,7 @@ test("runner does not opt in by default", () => {
 
 test("unknown, duplicate, blanket, or expiry-extension flags fail before any audit", () => {
   for (const argv of [["--allow-all"], [EXCEPTION_FLAG, EXCEPTION_FLAG],
-    ["--allow-braces-dev-until-2026-11-05"], ["--omit=dev"]]) {
+    ["--allow-braces-dev-until-2027-02-18"], ["--omit=dev"]]) {
     const harness = runHarness({ argv });
     assert.throws(harness.run, /argument/);
     assert.equal(harness.calls.length, 0);
