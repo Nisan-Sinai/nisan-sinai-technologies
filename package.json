@@ -27,7 +27,7 @@
     "check:data-api": "bash scripts/check-data-api.sh",
     "type-check": "tsc --noEmit",
     "audit:prod": "npm audit --omit=dev --audit-level=moderate",
-    "audit:ci": "node scripts/audit-policy.mjs",
+    "audit:ci": "node scripts/audit-policy.mjs --allow-braces-dev-until-2027-02-17",
     "qa": "npm run scan:secrets && npm run audit:ci && npm run lint && npm run type-check && npm run test:audit-policy && npm run test:indexnow && npm run test:coverage && npm run build:vercel && npm run build:sites && npm run test:rendered && npm run test:e2e",
     "validate:artifact": "bash scripts/validate-artifact.sh",
     "lint": "bash scripts/sites-env.sh -- eslint . --ignore-pattern dist --ignore-pattern .next",

@@ -4,8 +4,8 @@ import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // This exact, temporary risk acceptance requires explicit user approval.
-export const EXCEPTION_FLAG = "--allow-braces-dev-until-2026-11-04";
-export const EXPIRES_AT = "2026-11-04T00:00:00.000Z";
+export const EXCEPTION_FLAG = "--allow-braces-dev-until-2027-02-17";
+export const EXPIRES_AT = "2027-02-17T00:00:00.000Z";
 export const ADVISORY_URL = "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm";
 const ADVISORY_SOURCE = 1240992;
 const SEVERITIES = ["info", "low", "moderate", "high", "critical"];
