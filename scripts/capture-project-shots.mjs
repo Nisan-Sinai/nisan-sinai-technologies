@@ -15,7 +15,7 @@
 // language that cannot be reached or cannot be confirmed.
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 // `height` is how much of the page each shot keeps. It defaults to the 16:10
 // fold, but a site whose layout puts a headline right on that line gets cut
@@ -76,9 +76,25 @@ async function switchToEnglish(page, siteUrl) {
   return (await documentLanguage(page)).startsWith("en");
 }
 
+/**
+ * A consent dialog covers the page it is asking about. It is answered the way a
+ * careful visitor would, by declining: only a button that says no is clicked, so
+ * a dialog that offers no such button stays in the shot rather than being agreed to.
+ */
+async function declineCookies(page) {
+  const decline = page
+    .getByRole("button", { name: /ללא עוגיות|דחייה|without|decline|reject|necessary only|no analytics/i })
+    .first();
+  if (!(await decline.isVisible())) return;
+  await decline.click({ timeout: 5_000 });
+  await decline.waitFor({ state: "hidden", timeout: 5_000 });
+  await page.waitForTimeout(500);
+}
+
 async function shoot(page, site) {
   // Entry animations would otherwise be caught mid-flight.
   await page.waitForTimeout(2_500);
+  await declineCookies(page);
   return page.screenshot({
     type: "jpeg",
     quality: 82,
@@ -86,7 +102,32 @@ async function shoot(page, site) {
   });
 }
 
+/**
+ * Share of the picture that visibly changed, 0 to 1. A countdown on one of the
+ * sites ticks between any two visits, and that alone is not worth a refresh.
+ */
+async function changedShare(previous, next) {
+  const read = (input) =>
+    sharp(input).greyscale().resize(360, 225, { fit: "fill" }).raw().toBuffer();
+  const [before, after] = await Promise.all([read(previous), read(next)]);
+  let changed = 0;
+  for (let i = 0; i < before.length; i += 1) {
+    if (Math.abs(before[i] - after[i]) > 24) changed += 1;
+  }
+  return changed / before.length;
+}
+
+const MIN_CHANGE = 0.005;
+
 async function save(name, image) {
+  const current = `public/projects/${name}.jpg`;
+  if (existsSync(current)) {
+    const share = await changedShare(readFileSync(current), image);
+    if (share < MIN_CHANGE) {
+      console.log(`unchanged ${name} (${(share * 100).toFixed(2)}% differs)`);
+      return;
+    }
+  }
   await sharp(image).resize(1200, null, { withoutEnlargement: true }).webp({ quality: 82 }).toFile(`public/projects/${name}.webp`);
   writeFileSync(`public/projects/${name}.jpg`, image);
   console.log(`captured ${name} (${Math.round(image.length / 1024)}KB)`);

@@ -2,7 +2,9 @@ name: Project screenshots
 
 # The portfolio shows the three live sites. Two of them refuse to be framed,
 # which is correct for a site with a login, so a real browser photographs them
-# on a schedule instead and commits the result.
+# on a schedule instead. main is protected, so the result goes to a branch and an
+# issue links to the pull request form. A person opens it: a pull request opened
+# with the workflow token would not start the required checks.
 on:
   schedule:
     - cron: "0 4 * * 1"
@@ -10,6 +12,12 @@ on:
 
 permissions:
   contents: write
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: project-screenshots
+  cancel-in-progress: false
 
 jobs:
   capture:
@@ -25,16 +33,41 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run capture:projects
 
-      - name: Commit the refreshed screenshots
+      - name: Offer the refreshed screenshots for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: automation/project-screenshots
+          TITLE: Refresh the project screenshots
         run: |
           if git diff --quiet -- public/projects; then
-            echo "The sites look the same as last time; nothing to commit."
+            echo "The sites look the same as last time; nothing to offer."
+            exit 0
+          fi
+          # A push with the workflow token starts no checks, so a branch that is
+          # already under review is left alone; the next run catches up.
+          open=$(gh pr list --head "$BRANCH" --state open --json number --jq length)
+          if [ "$open" != "0" ]; then
+            echo "::notice::A screenshots pull request is already waiting for review."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$BRANCH"
           git add public/projects
-          git commit -m "Refresh the project screenshots
+          git commit -m "$TITLE
 
           Captured from the live sites by the scheduled workflow."
-          git push
+          git push --force origin "$BRANCH"
+
+          issue=$(gh issue list --state open --limit 200 --json number,title \
+            --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ -z "$issue" ]; then
+            issue=$(gh issue create --title "$TITLE" --body "Preparing the link." | grep -oE '[0-9]+$')
+          fi
+          link="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$BRANCH?quick_pull=1&title=${TITLE// /+}&body=Closes+%23$issue"
+          gh issue edit "$issue" --body "יש צילומי מסך חדשים של האתרים בתיק העבודות.
+
+          [לפתיחת Pull Request עם התמונות החדשות]($link)
+
+          אחרי שהבדיקות ירוקות אפשר למזג, וההודעה הזו תיסגר לבד."
+          echo "[Open the pull request]($link)" >> "$GITHUB_STEP_SUMMARY"
