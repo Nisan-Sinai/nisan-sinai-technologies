@@ -1,4 +1,5 @@
 import AdminDashboard from "./admin-dashboard";
+import { previewReturnAddresses } from "@/lib/preview-sign-in";
 import { isPublishableKey } from "@/lib/supabase-key";
 
 export default function AdminPage() {
@@ -11,6 +12,7 @@ export default function AdminPage() {
       // dashboard treats an empty key as "not configured" and says so, which
       // is the right failure for a misconfiguration that would otherwise leak.
       publishableKey={isPublishableKey(publishableKey) ? publishableKey : ""}
+      previewReturns={previewReturnAddresses(process.env)}
     />
   );
 }

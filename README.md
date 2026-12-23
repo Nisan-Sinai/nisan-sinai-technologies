@@ -37,6 +37,7 @@ npm run dev
 | `SUPABASE_PUBLISHABLE_KEY` | כן | מפתח ה־publishable בלבד. |
 | `NEXT_PUBLIC_SITE_URL` | כן | הבסיס לכתובות הקנוניות, ל־sitemap ול־robots. |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | לא | טוקן האימות של Search Console. בלעדיו התגית פשוט לא נוצרת. |
+| `PREVIEW_SIGN_IN_SECRET` | לא | רק ב־Vercel (Production ו־Preview): מחזיר כניסה לניהול ואיפוס סיסמה לתצוגה המקדימה שממנה התחילו. הכתובת `/admin/preview**` של האתר הראשי צריכה להיות ברשימת ההפניות ב־Supabase. ראו `lib/preview-sign-in.ts`. |
 
 אין להגדיר `service_role` או מפתח secret כלשהו. טופס הפניות לא צריך אותם,
 ו־`npm run scan:secrets` נכשל אם מפתח כזה נכנס לקבצים במעקב.

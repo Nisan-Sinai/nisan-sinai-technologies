@@ -22,9 +22,12 @@ const STORAGE_KEY = "nisan-admin-session";
 export default function AdminDashboard({
   supabaseUrl,
   publishableKey,
+  previewReturns,
 }: {
   supabaseUrl: string;
   publishableKey: string;
+  /** On a preview, sign-in returns through the main site. See lib/preview-sign-in.ts. */
+  previewReturns: Record<string, string>;
 }) {
   const configured = Boolean(supabaseUrl && publishableKey);
   const [session, setSession] = useState<Session | null>(null);
@@ -42,6 +45,11 @@ export default function AdminDashboard({
   const [confirmPassword, setConfirmPassword] = useState("");
   const [authMode, setAuthMode] = useState<AuthMode>("login");
   const [googleEnabled, setGoogleEnabled] = useState<boolean | null>(null);
+
+  function returnAddress() {
+    const { host, origin } = window.location;
+    return previewReturns[host] ?? `${origin}/admin`;
+  }
 
   function authHeaders(accessToken?: string) {
     return {
@@ -302,7 +310,7 @@ export default function AdminDashboard({
     setBusy("google");
     const endpoint = new URL("/auth/v1/authorize", supabaseUrl);
     endpoint.searchParams.set("provider", "google");
-    endpoint.searchParams.set("redirect_to", `${window.location.origin}/admin`);
+    endpoint.searchParams.set("redirect_to", returnAddress());
     window.location.assign(endpoint.toString());
   }
 
@@ -325,7 +333,7 @@ export default function AdminDashboard({
 
     try {
       const endpoint = new URL("/auth/v1/recover", supabaseUrl);
-      endpoint.searchParams.set("redirect_to", `${window.location.origin}/admin`);
+      endpoint.searchParams.set("redirect_to", returnAddress());
 
       const response = await fetch(endpoint, {
         method: "POST",
