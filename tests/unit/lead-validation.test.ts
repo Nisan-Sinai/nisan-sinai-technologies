@@ -15,6 +15,12 @@ const validLead = {
 };
 
 describe("parseContactLead", () => {
+  it("names every field that needs correcting", () => {
+    expect(
+      parseContactLead({ ...validLead, phone: "הטלפון שלי", email: "a@b", consent: "" }),
+    ).toEqual({ success: false, fields: ["phone", "email", "consent"] });
+  });
+
   it("normalizes a valid lead", () => {
     expect(parseContactLead(validLead)).toEqual({
       success: true,
@@ -60,7 +66,7 @@ describe("parseContactLead", () => {
     { ...validLead, consent: "" },
     { ...validLead, name: 123 },
   ])("rejects invalid input %#", (input) => {
-    expect(parseContactLead(input)).toEqual({ success: false });
+    expect(parseContactLead(input)).toMatchObject({ success: false });
   });
 });
 

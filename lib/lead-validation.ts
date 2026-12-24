@@ -19,9 +19,18 @@ export type ContactLead = {
   source: "nisan-sinai-tech-site";
 };
 
+export type LeadField =
+  | "name"
+  | "business_name"
+  | "phone"
+  | "email"
+  | "service"
+  | "message"
+  | "consent";
+
 type ValidationResult =
   | { success: true; lead: ContactLead }
-  | { success: false };
+  | { success: false; fields: LeadField[] };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^[0-9+().\s-]{7,24}$/;
@@ -45,11 +54,9 @@ export function hasFilledHoneypot(input: unknown) {
   return record ? textField(record, "website").length > 0 : false;
 }
 
+/** The form and the API share these rules, so the browser never passes what the server refuses. */
 export function parseContactLead(input: unknown): ValidationResult {
-  const record = asRecord(input);
-  if (!record) {
-    return { success: false };
-  }
+  const record = asRecord(input) ?? {};
 
   const name = textField(record, "name");
   const businessName = textField(record, "business_name");
@@ -59,19 +66,19 @@ export function parseContactLead(input: unknown): ValidationResult {
   const message = textField(record, "message");
   const consent = textField(record, "consent");
 
-  const valid =
-    name.length >= 2 &&
-    name.length <= 80 &&
-    businessName.length <= 100 &&
-    phonePattern.test(phone) &&
-    (email.length === 0 || (email.length <= 160 && emailPattern.test(email))) &&
-    (service.length === 0 || allowedServiceSet.has(service)) &&
-    message.length >= 10 &&
-    message.length <= 1500 &&
-    consent === "accepted";
+  const valid: Record<LeadField, boolean> = {
+    name: name.length >= 2 && name.length <= 80,
+    business_name: businessName.length <= 100,
+    phone: phonePattern.test(phone),
+    email: email.length === 0 || (email.length <= 160 && emailPattern.test(email)),
+    service: service.length === 0 || allowedServiceSet.has(service),
+    message: message.length >= 10 && message.length <= 1500,
+    consent: consent === "accepted",
+  };
 
-  if (!valid) {
-    return { success: false };
+  const fields = (Object.keys(valid) as LeadField[]).filter((field) => !valid[field]);
+  if (fields.length > 0) {
+    return { success: false, fields };
   }
 
   return {

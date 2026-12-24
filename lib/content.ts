@@ -1,4 +1,5 @@
 import type { Locale } from "./i18n";
+import type { LeadField } from "./lead-validation";
 
 export type Capability = { label: string; value: string };
 export type Service = {
@@ -149,6 +150,10 @@ export type SiteContent = {
     success: string;
     errorBefore: string;
     errorAfter: string;
+    /** Shown beside the field that needs correcting. */
+    fieldErrors: Record<LeadField, string>;
+    invalid: string;
+    tooManyBefore: string;
   };
   pricing: {
     kicker: string;
@@ -200,6 +205,7 @@ export type SiteContent = {
     rights: string;
     navAria: string;
   };
+  notFound: { title: string; text: string; home: string; contact: string };
   privacy: LegalDocument;
   accessibility: LegalDocument;
 };
@@ -331,7 +337,7 @@ const he: SiteContent = {
   },
   projects: {
     kicker: "פרויקטים נבחרים",
-    title: "מערכות שכבר עובדות בעולם האמיתי.",
+    title: "פרויקטים שבניתי.",
     lead: "שלושה מוצרים שונים, עם מכנה משותף אחד: תהליך מורכב שהפך לחוויה פשוטה וברורה למשתמש.",
     items: [
       {
@@ -475,6 +481,17 @@ const he: SiteContent = {
     success: "תודה! הפרטים התקבלו ואחזור אליך בהקדם.",
     errorBefore: "השליחה לא הצליחה כרגע. אפשר לפנות אליי ישירות ב־",
     errorAfter: ".",
+    fieldErrors: {
+      name: "יש למלא שם מלא, לפחות 2 תווים.",
+      business_name: "שם העסק ארוך מדי, עד 100 תווים.",
+      phone: "יש למלא מספר טלפון תקין, למשל 050-0000000.",
+      email: "כתובת האימייל אינה תקינה. אפשר לתקן או להשאיר ריק.",
+      service: "יש לבחור סוג פרויקט מהרשימה.",
+      message: "יש לכתוב כמה מילים על הפרויקט, בין 10 ל־1,500 תווים.",
+      consent: "כדי לשלוח צריך לאשר את השימוש בפרטים.",
+    },
+    invalid: "הטופס עוד לא נשלח. יש לתקן את השדות המסומנים.",
+    tooManyBefore: "נשלחו יותר מדי פניות בזמן קצר. אפשר לנסות שוב מאוחר יותר או לפנות אליי ישירות ב־",
   },
   pricing: {
     kicker: "השקעה חכמה",
@@ -593,6 +610,12 @@ const he: SiteContent = {
     admin: "כניסה לניהול",
     rights: "© 2026 ניסן סיני טכנולוגיות. כל הזכויות שמורות.",
     navAria: "קישורים בתחתית העמוד",
+  },
+  notFound: {
+    title: "העמוד לא נמצא",
+    text: "ייתכן שהקישור ישן או שנפלה טעות בכתובת. אפשר לחזור לדף הבית, או לכתוב לי מה חיפשת.",
+    home: "לדף הבית",
+    contact: "יצירת קשר",
   },
   privacy: {
     metaTitle: "מדיניות פרטיות",
@@ -830,7 +853,7 @@ const en: SiteContent = {
   },
   projects: {
     kicker: "Selected work",
-    title: "Systems already running in the real world.",
+    title: "Projects I've built.",
     lead: "Three different products with one thing in common: a complex process turned into a simple, clear experience.",
     items: [
       {
@@ -974,6 +997,17 @@ const en: SiteContent = {
     success: "Thank you! Your details came through and I'll be in touch shortly.",
     errorBefore: "That didn't go through. You can reach me directly at ",
     errorAfter: ".",
+    fieldErrors: {
+      name: "Enter your full name, at least 2 characters.",
+      business_name: "The business name is too long, up to 100 characters.",
+      phone: "Enter a valid phone number, for example 050-0000000.",
+      email: "This email address isn't valid. Correct it or leave it empty.",
+      service: "Choose a project type from the list.",
+      message: "Write a few words about the project, between 10 and 1,500 characters.",
+      consent: "To send the form, agree to the use of your details.",
+    },
+    invalid: "The form hasn't been sent yet. Please correct the marked fields.",
+    tooManyBefore: "Too many requests were sent in a short time. Try again later or reach me directly at ",
   },
   pricing: {
     kicker: "Smart investment",
@@ -1092,6 +1126,12 @@ const en: SiteContent = {
     admin: "Admin login",
     rights: "© 2026 Nisan Sinai Technologies. All rights reserved.",
     navAria: "Footer links",
+  },
+  notFound: {
+    title: "Page not found",
+    text: "The link may be out of date, or there may be a typo in the address. You can go back to the home page, or tell me what you were looking for.",
+    home: "Home page",
+    contact: "Contact me",
   },
   privacy: {
     metaTitle: "Privacy policy",

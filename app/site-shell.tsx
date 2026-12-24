@@ -1,6 +1,5 @@
 import type { Viewport } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import { geistMono, geistSans, hebrewFont } from "./fonts";
 import { directionOf, type Locale } from "@/lib/i18n";
 import { siteUrl } from "@/lib/seo-metadata";
 import { buildIdentityStructuredData } from "@/lib/structured-data";
@@ -27,9 +26,9 @@ export function SiteShell({
       lang={locale}
       dir={directionOf(locale)}
       data-scroll-behavior="smooth"
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${hebrewFont.variable}`}
     >
-      <body className={GeistSans.className}>
+      <body>
         {children}
         <AccessibilityMenu locale={locale} />
         <AnalyticsConsent locale={locale} config={analyticsConfig} />

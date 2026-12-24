@@ -80,6 +80,22 @@ describe("POST /api/leads", () => {
     expect(response.status).toBe(422);
   });
 
+  it("stops a sender who keeps submitting, before storage is reached", async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(null, { status: 201 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const send = () => POST(jsonRequest(validPayload, { "x-real-ip": "203.0.113.50" }));
+
+    for (let index = 0; index < 5; index += 1) expect((await send()).status).toBe(201);
+    expect((await send()).status).toBe(429);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
+  });
+
+  it("passes on the database's own limit", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 429 })));
+    expect((await POST(jsonRequest(validPayload))).status).toBe(429);
+  });
+
   it("returns unavailable when configuration is absent or invalid", async () => {
     delete process.env.SUPABASE_URL;
     expect((await POST(jsonRequest(validPayload))).status).toBe(503);

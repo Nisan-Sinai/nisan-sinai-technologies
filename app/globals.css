@@ -16,7 +16,9 @@
   --accent-dim: rgba(215, 196, 160, 0.5);
   --line-soft: rgba(166, 199, 228, 0.09);
   --elevation: 0 26px 70px rgba(0, 0, 0, 0.5);
-  --font-hebrew: Arial, "Noto Sans Hebrew", var(--font-geist-sans), sans-serif;
+  /* Heebo holds Hebrew letters only, so Latin text falls through to Geist. */
+  --font-text: var(--font-heebo), var(--font-geist-sans), sans-serif;
+  --font-mono-text: var(--font-heebo), var(--font-geist-mono), monospace;
 }
 
 * {
@@ -32,7 +34,7 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-hebrew);
+  font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -128,7 +130,7 @@ a {
 .brand-copy small {
   margin-top: 0.22rem;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   letter-spacing: 0.16em;
 }
 
@@ -280,8 +282,8 @@ a {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--muted);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
@@ -480,8 +482,8 @@ a {
 
 .hero-proof dt {
   color: var(--accent);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.68rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
 }
 
 .hero-proof dd {
@@ -572,8 +574,8 @@ a {
 
 .core-kicker {
   color: var(--cyan);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.62rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
   letter-spacing: 0.2em;
 }
 
@@ -588,7 +590,7 @@ a {
   gap: 0.4rem;
   margin-top: 0.7rem;
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .core-status i {
@@ -624,8 +626,8 @@ a {
 
 .capability span {
   color: var(--cyan);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.58rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
   letter-spacing: 0.15em;
 }
 
@@ -694,14 +696,15 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.4rem;
   color: var(--muted);
-  font-size: 0.55rem;
+  font-size: 0.75rem;
 }
 
 .signal-card-head strong {
   color: #6bf5b1;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.5rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
 }
 
 .signal-bars {
@@ -734,7 +737,7 @@ a {
   align-items: center;
   gap: 0.85rem;
   color: var(--muted);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
 }
 
 .scroll-cue i {
@@ -774,7 +777,7 @@ a {
 
 .services-intro strong {
   direction: ltr;
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-text);
   font-size: clamp(0.95rem, 1.5vw, 1.2rem);
   letter-spacing: 0.06em;
 }
@@ -807,7 +810,7 @@ a {
   align-items: center;
   gap: 0.7rem;
   color: var(--accent);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -896,8 +899,8 @@ a {
   align-items: center;
   justify-content: space-between;
   color: var(--muted);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.68rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
 }
 
 .service-card-top i {
@@ -908,7 +911,7 @@ a {
   border: 1px solid var(--line);
   border-radius: 50%;
   color: var(--cyan);
-  font-family: var(--font-hebrew);
+  font-family: var(--font-text);
   font-style: normal;
 }
 
@@ -949,8 +952,8 @@ a {
   border: 1px solid var(--line);
   border-radius: 99px;
   color: #aeb9c6;
-  font-family: var(--font-geist-sans), sans-serif;
-  font-size: 0.58rem;
+  font-family: var(--font-text);
+  font-size: 0.75rem;
   transition: border-color 240ms ease;
 }
 
@@ -990,9 +993,10 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-bottom: 1.5rem;
   color: var(--cyan);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.58rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
 }
 
@@ -1046,8 +1050,8 @@ a {
   gap: 0.7rem;
   width: fit-content;
   color: var(--accent);
-  font-family: var(--font-geist-sans), sans-serif;
-  font-size: 0.68rem;
+  font-family: var(--font-text);
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.09em;
 }
@@ -1058,7 +1062,7 @@ a.case-study-label:focus-visible {
 }
 
 .case-study-label i {
-  font-family: var(--font-hebrew);
+  font-family: var(--font-text);
   font-style: normal;
   font-size: 0.9rem;
 }
@@ -1141,10 +1145,12 @@ a.case-study-label:focus-visible {
 .code-window-bar i:nth-child(3) { background: #69e4a5; }
 
 .mock-browser-bar span {
+  overflow: hidden;
   margin-left: auto;
   color: #9b9b9b;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.45rem;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 
@@ -1225,8 +1231,8 @@ a.case-study-label:focus-visible {
 
 .process-grid > li > span {
   color: var(--cyan);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.68rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
 }
 
 .process-grid li > i {
@@ -1307,8 +1313,8 @@ a.case-study-label:focus-visible {
 .code-window-bar span {
   margin-left: auto;
   color: var(--muted);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.55rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
 }
 
 .code-window pre {
@@ -1317,8 +1323,8 @@ a.case-study-label:focus-visible {
   padding: clamp(2rem, 4vw, 4rem);
   overflow: auto;
   color: #c5d0dd;
-  font-family: var(--font-geist-mono), monospace;
-  font-size: clamp(0.72rem, 1.2vw, 0.95rem);
+  font-family: var(--font-mono-text);
+  font-size: clamp(0.75rem, 1.2vw, 0.95rem);
   line-height: 2;
   text-align: left;
 }
@@ -1343,8 +1349,8 @@ a.case-study-label:focus-visible {
   border-radius: 50%;
   background: #071019;
   color: var(--cyan);
-  font-family: var(--font-geist-sans), sans-serif;
-  font-size: 0.62rem;
+  font-family: var(--font-text);
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.6;
   letter-spacing: 0.13em;
@@ -1378,8 +1384,8 @@ a.case-study-label:focus-visible {
 
 .about-values span {
   color: var(--accent);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.62rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
 }
 
 .about-values strong {
@@ -1406,7 +1412,7 @@ a.case-study-label:focus-visible {
 }
 
 .tech-strip strong {
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-text);
   font-size: clamp(1rem, 1.6vw, 1.3rem);
 }
 
@@ -1503,8 +1509,8 @@ a.case-study-label:focus-visible {
 
 .pricing-card-number {
   color: var(--accent-dim);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1574,7 +1580,7 @@ a.case-study-label:focus-visible {
 .pricing-steps li > span {
   flex: none;
   color: var(--cyan);
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-mono-text);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -1593,7 +1599,7 @@ a.case-study-label:focus-visible {
 
 .pricing-steps small {
   color: var(--muted);
-  font-size: 0.73rem;
+  font-size: 0.75rem;
   line-height: 1.6;
 }
 
@@ -1721,7 +1727,7 @@ a.case-study-label:focus-visible {
 
 .testimonial-card figcaption span {
   color: var(--muted);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
 }
 
 @media (max-width: 1100px) {
@@ -1870,8 +1876,8 @@ a.case-study-label:focus-visible {
   gap: 0.5rem;
   margin: 0;
   color: var(--muted);
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.7rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
   letter-spacing: 0.04em;
 }
 
@@ -1954,14 +1960,14 @@ a.case-study-label:focus-visible {
 
 .contact-direct span {
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
 }
 
 .contact-direct strong {
   direction: ltr;
   margin-top: 0.5rem;
   color: var(--cyan);
-  font-family: var(--font-geist-sans), sans-serif;
+  font-family: var(--font-text);
   font-size: 1rem;
 }
 
@@ -1994,7 +2000,7 @@ a.case-study-label:focus-visible {
 
 .contact-form label > span {
   color: #c0cad5;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .contact-form input,
@@ -2009,6 +2015,15 @@ a.case-study-label:focus-visible {
   font: inherit;
   font-size: 0.83rem;
   transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+/* Safari on iPhone and iPad zooms the page into any field below 16px. */
+@media (max-width: 680px), (pointer: coarse) {
+  .contact-form input,
+  .contact-form select,
+  .contact-form textarea {
+    font-size: 1rem;
+  }
 }
 
 .contact-form input,
@@ -2040,12 +2055,29 @@ a.case-study-label:focus-visible {
   color: var(--foreground);
 }
 
+.form-field {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+}
+
+.contact-form [aria-invalid="true"] {
+  border-color: #ff9090;
+}
+
+.field-error {
+  margin: 0;
+  color: #ff9090;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
 .consent-field {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
   color: var(--muted);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   line-height: 1.6;
 }
 
@@ -2092,11 +2124,14 @@ a.case-study-label:focus-visible {
   color: #75eeb2;
 }
 
-.form-message-error {
+.form-message-error,
+.form-message-invalid,
+.form-message-too-many {
   color: #ff9090;
 }
 
-.form-message-error a {
+.form-message-error a,
+.form-message-too-many a {
   direction: ltr;
   display: inline-block;
   font-weight: 700;
@@ -2116,7 +2151,7 @@ a.case-study-label:focus-visible {
 .site-footer p {
   justify-self: center;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .site-footer > small {
@@ -2124,7 +2159,7 @@ a.case-study-label:focus-visible {
   padding-top: 1.8rem;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 .legal-page {
@@ -2165,7 +2200,7 @@ a.case-study-label:focus-visible {
 .legal-updated {
   margin: 1rem 0 4rem;
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .legal-intro {
@@ -2227,6 +2262,21 @@ a.case-study-label:focus-visible {
   direction: ltr;
   display: inline-block;
   color: var(--cyan);
+}
+
+.not-found-message {
+  padding-block: 2rem;
+}
+
+.not-found-message + .not-found-message {
+  border-top: 1px solid var(--line);
+}
+
+.not-found-message p {
+  max-width: 62ch;
+  margin: 1.2rem 0 0;
+  color: var(--muted);
+  line-height: 1.9;
 }
 
 .future-anchor {
@@ -2417,7 +2467,7 @@ h2 {
   }
 
   .project-copy h3 {
-    margin-top: 5rem;
+    margin-top: 3.5rem;
   }
 
   .project-preview {
@@ -2496,7 +2546,7 @@ h2 {
   }
 
   .hero-proof dd {
-    font-size: clamp(0.66rem, 2.8vw, 0.78rem);
+    font-size: clamp(0.75rem, 2.8vw, 0.78rem);
   }
 
   .capability {
@@ -2515,7 +2565,8 @@ h2 {
        this further on phones; that override is what wins below 680px. */
     left: 0;
     bottom: 34%;
-    width: 88px;
+    width: auto;
+    min-width: 88px;
     padding: 0.55rem;
   }
 
@@ -2731,8 +2782,8 @@ h2 {
 }
 
 .tech-strip .marquee-group > span:first-child {
-  font-family: var(--font-geist-mono), monospace;
-  font-size: 0.6rem;
+  font-family: var(--font-mono-text);
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
@@ -2905,28 +2956,48 @@ h2 {
   }
 }
 
+/* Beside the core there is room for one word, so the chart keeps "LIVE". */
+@media (max-width: 480px) {
+  .signal-card-head span {
+    display: none;
+  }
+}
+
 @media (max-width: 380px) {
   .system-core {
     width: 8.5rem;
   }
 
+  /* As wide as its label, which stays on one line above or below the core. */
   .capability {
-    width: 82px;
     min-width: 82px;
-    max-width: 82px;
     padding: 0.48rem 0.5rem;
   }
 
   .capability strong {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     line-height: 1.25;
   }
 
   /* The tightest gap in the whole diagram is between this card's right edge
-     and the core label. At 82px it measured 11.6px on a 360px screen, under
-     the 12px the layout test requires. */
+     and the core. The layout test requires 12px on a 360px screen. */
   .signal-card {
-    width: 78px;
+    min-width: 68px;
+  }
+}
+
+/* The logo and the three header buttons need 351px side by side. */
+@media (max-width: 359px) {
+  .site-header {
+    padding: 0 0.85rem;
+  }
+
+  .header-actions {
+    gap: 0.5rem;
+  }
+
+  .header-cta span {
+    display: none;
   }
 }
 
@@ -3034,7 +3105,7 @@ h2 {
   }
 
   .services-intro .marquee-group > span:first-child {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -3042,6 +3113,11 @@ h2 {
 .analytics-privacy { text-align: center; padding: 12px; font-size: 14px; }
 .analytics-settings { padding: 8px 12px; text-decoration: underline; cursor: pointer; }
 .analytics-consent { position: fixed; inset-inline: 16px; bottom: 16px; z-index: 80; max-width: 680px; margin-inline: auto; padding: 20px; border: 1px solid #8796ab; border-radius: 12px; color: #f4f7fb; background: #142033; box-shadow: 0 8px 32px #0005; text-align: start; max-height: 75vh; overflow: auto; }
+/* Below this width the window would reach the accessibility button in the corner
+   and cover part of a choice, so it opens above the button (3.35rem tall). */
+@media (max-width: 860px) {
+  .analytics-consent { bottom: calc(max(0.85rem, env(safe-area-inset-bottom)) + 3.35rem + 0.65rem); padding: 16px; }
+}
 .analytics-consent h2 { font-size: 19px; color: #fff; margin: 0 0 8px; }
 .analytics-consent p { line-height: 1.65; margin: 8px 0; }
 .analytics-consent a { color: #c3e5ff; text-decoration: underline; }
