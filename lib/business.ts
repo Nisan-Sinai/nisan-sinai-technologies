@@ -2,7 +2,7 @@
 export const businessProfiles = [
   { name: "Instagram", url: "https://www.instagram.com/nisansinaiai" },
   { name: "Threads", url: "https://www.threads.net/@nisansinaiai" },
-  { name: "Facebook", url: "https://www.facebook.com/NisanSinaiIL" },
+  { name: "Facebook", url: "https://www.facebook.com/nisansinaiai" },
 ] as const;
 
 export const founderProfile = "https://www.linkedin.com/in/nisansinai";
