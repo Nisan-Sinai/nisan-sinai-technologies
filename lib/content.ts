@@ -599,9 +599,9 @@ const he: SiteContent = {
     rights: "© 2026 ניסן סיני טכנולוגיות. כל הזכויות שמורות.",
     navAria: "קישורים בתחתית העמוד",
     socialAria: {
-      instagram: "אינסטגרם של ניסן סיני טכנולוגיות",
-      threads: "ת'רדס של ניסן סיני טכנולוגיות",
-      facebook: "פייסבוק של ניסן סיני טכנולוגיות",
+      instagram: "Instagram של ניסן סיני טכנולוגיות",
+      threads: "Threads של ניסן סיני טכנולוגיות",
+      facebook: "Facebook של ניסן סיני טכנולוגיות",
     },
   },
   privacy: {
@@ -1103,9 +1103,9 @@ const en: SiteContent = {
     rights: "© 2026 Nisan Sinai Technologies. All rights reserved.",
     navAria: "Footer links",
     socialAria: {
-      instagram: "Nisan Sinai Technologies on Instagram",
-      threads: "Nisan Sinai Technologies on Threads",
-      facebook: "Nisan Sinai Technologies on Facebook",
+      instagram: "Instagram — Nisan Sinai Technologies",
+      threads: "Threads — Nisan Sinai Technologies",
+      facebook: "Facebook — Nisan Sinai Technologies",
     },
   },
   privacy: {
