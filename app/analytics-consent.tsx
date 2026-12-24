@@ -36,9 +36,9 @@ export function AnalyticsConsent({ config, locale }: { config: AnalyticsConfig; 
         <section className="analytics-consent" aria-labelledby="analytics-consent-title">
           <h2 id="analytics-consent-title">{he ? 'העדפות עוגיות 🍪' : 'Cookie preferences 🍪'}</h2>
           <p>{he
-            ? 'אנחנו משתמשים בעוגיות למדידת השימוש באתר ולשיפורו באמצעות Google Analytics, רק בהסכמתך. אפשר לסרב ולהמשיך להשתמש באתר כרגיל.'
-            : 'We use cookies to measure website usage and improve it with Google Analytics, only with your consent. You can decline and continue using the website as usual.'}</p>
-          <a href={he ? '/privacy' : '/en/privacy'}>{he ? 'מדיניות פרטיות' : 'Privacy policy'}</a>
+            ? 'רק בהסכמתך נמדוד את השימוש באתר בעוגיות של Google Analytics. אפשר לסרב ולגלוש כרגיל.'
+            : 'We use Google Analytics cookies to measure website usage only if you agree. You can decline and browse as usual.'}{' '}
+            <a href={he ? '/privacy' : '/en/privacy'}>{he ? 'מדיניות פרטיות' : 'Privacy policy'}</a></p>
           <div className="analytics-consent-actions">
             <button type="button" onClick={() => select('denied')}>{he ? 'ללא עוגיות מדידה' : 'Decline analytics cookies'}</button>
             <button type="button" onClick={() => select('granted')}>{he ? 'אישור עוגיות מדידה' : 'Accept analytics cookies'}</button>

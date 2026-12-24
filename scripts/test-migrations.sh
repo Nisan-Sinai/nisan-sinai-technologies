@@ -41,6 +41,17 @@ psql_q -c "do \$\$ begin
   end if;
 end \$\$;"
 
+echo "==> Standing in for pg_cron, which a plain Postgres does not have"
+psql_q -c "create schema if not exists cron;
+  create table if not exists cron.job (jobname text primary key, schedule text, command text);
+  create or replace function cron.schedule(job_name text, schedule text, command text)
+  returns bigint language sql as \$\$
+    insert into cron.job values (job_name, schedule, command)
+    on conflict (jobname) do update
+      set schedule = excluded.schedule, command = excluded.command;
+    select 1::bigint;
+  \$\$;"
+
 echo "==> Applying migrations"
 shopt -s nullglob
 migrations=(supabase/migrations/*.sql)
@@ -174,5 +185,39 @@ expect_value "admin reopening a lead" "t" \
   "${admin_claims} select public.set_contact_lead_status('${lead_id}', 'contacted', 'new');"
 expect_value "stored reopened status" "new" \
   "${admin_claims} select status from public.contact_leads where id = '${lead_id}';"
+
+echo "==> Exercising the lead rate limit"
+# One lead already exists from the checks above, so 29 more reach the cap of 30.
+psql_q -c "set role anon;
+  insert into public.contact_leads (name, phone, message)
+  select 'בדיקת עומס', '0500000000', 'הודעת בדיקה עבור מגבלת הקצב.'
+  from generate_series(1, 29);"
+expect_value "leads stored up to the cap" "30" \
+  "select count(*) from public.contact_leads;"
+expect_reject "a lead beyond the hourly cap" \
+  "set role anon; insert into public.contact_leads (name, phone, message)
+   values ('מעל המגבלה', '0500000000', 'הודעת בדיקה עבור מגבלת הקצב.');"
+psql_q -c "update public.contact_leads set created_at = now() - interval '2 hours';"
+psql_q -c "set role anon; insert into public.contact_leads (name, phone, message)
+  values ('אחרי ההמתנה', '0500000000', 'הודעת בדיקה עבור מגבלת הקצב.');"
+echo "  ok: leads are accepted again once the hour has passed"
+
+echo "==> Exercising the 24-month retention"
+expect_value "scheduled purge" "selectpublic.purge_old_contact_leads()" \
+  "select command from cron.job where jobname = 'purge-old-contact-leads';"
+for role in anon authenticated; do
+  expect_reject "${role} running the purge" \
+    "set role ${role}; select public.purge_old_contact_leads();"
+done
+psql_q -c "delete from public.contact_leads;
+  insert into public.contact_leads (name, phone, message, status, created_at)
+  select status || ' ' || age, '0500000000', 'הודעת בדיקה עבור מחיקת פניות.', status, now() - age::interval
+  from unnest(array['new', 'contacted', 'qualified', 'closed']) as status,
+    unnest(array['23 months', '25 months']) as age;"
+expect_value "old enquiries purged" "2" "select public.purge_old_contact_leads();"
+expect_value "enquiries that became business and are kept" "2" \
+  "select count(*) from public.contact_leads where created_at < now() - interval '24 months'
+     and status in ('qualified', 'closed');"
+expect_value "enquiries left in total" "6" "select count(*) from public.contact_leads;"
 
 echo "==> Migration checks passed"

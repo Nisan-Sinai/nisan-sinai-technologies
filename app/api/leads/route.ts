@@ -1,3 +1,5 @@
+import { notifyNewLead } from "@/lib/lead-notification";
+import { allowLead } from "@/lib/lead-rate-limit";
 import { hasFilledHoneypot, parseContactLead } from "@/lib/lead-validation";
 
 export async function POST(request: Request) {
@@ -30,6 +32,10 @@ export async function POST(request: Request) {
   const parsedLead = parseContactLead(input);
   if (!parsedLead.success) {
     return Response.json({ error: "invalid_fields" }, { status: 422 });
+  }
+
+  if (!allowLead(request.headers)) {
+    return Response.json({ error: "too_many_requests" }, { status: 429 });
   }
 
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -76,8 +82,12 @@ export async function POST(request: Request) {
       supabaseResponse.status,
       detail.slice(0, 500),
     );
+    if (supabaseResponse.status === 429) {
+      return Response.json({ error: "too_many_requests" }, { status: 429 });
+    }
     return Response.json({ error: "storage_failed" }, { status: 502 });
   }
 
+  await notifyNewLead();
   return Response.json({ ok: true }, { status: 201 });
 }

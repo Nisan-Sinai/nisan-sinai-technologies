@@ -24,6 +24,7 @@ export const services = {
         { heading: "איזה אתר מתאים לעסק?", text: "אתר תדמית מתאים כשלקוחות צריכים להבין מה אתם מציעים, לראות עבודות ולבחור איך לפנות. דף נחיתה מתאים להצעה אחת עם פעולה ברורה. חנות אונליין מתאימה כשלקוחות צריכים לדפדף במוצרים ולהזמין בעצמם." },
         { heading: "מה מתכננים לפני שמתחילים לבנות?", text: "מתחילים בשירותים שהלקוחות מחפשים ובפעולה שתרצו שיבצעו: פנייה בוואטסאפ, מילוי טופס או הזמנה. אם יש לכם אתר קיים, עוברים גם על הכתובות שכבר מביאות מבקרים כדי לתכנן מה לשמור ולמה להגדיר הפניה." },
         { heading: "מה כדאי לשלוח כדי לקבל הצעת מחיר?", text: "שלחו קישור לאתר הקיים אם יש, תיאור של קהל היעד, רשימה ראשונית של עמודים ודוגמאות לסגנון שאתם אוהבים. ציינו אם תצטרכו עברית ואנגלית, חנות או חיבור לכלי שכבר משמש את העסק. הפרטים האלה עוזרים להפריד בין מה שדרוש להשקה לבין מה שאפשר להוסיף בהמשך." },
+        { heading: "איפה השירות ניתן?", text: "השירות ניתן מרחוק, בטלפון, באימייל ובפגישות מקוונות, ולכן הוא זהה לעסקים בנתניה, בשרון ובכל מקום אחר בארץ. אפשר לעבוד בעברית או באנגלית." },
       ],
     },
     en: {
@@ -33,6 +34,7 @@ export const services = {
         { heading: "Which type of website fits your business?", text: "A business website helps customers understand your services, see your work and choose how to get in touch. A landing page fits one offer with a clear action. An online store fits businesses whose customers need to browse products and place orders themselves." },
         { heading: "What should you plan before development?", text: "Start with the services people look for and the action they should take: a WhatsApp message, a form submission or an order. If you have an existing site, review the URLs that already attract visitors so you can plan which ones to keep and where to set up redirects." },
         { heading: "What should you send when asking for a quote?", text: "Share your existing site if you have one, describe your audience, list the pages you expect to need and include examples of designs you like. Mention whether you need Hebrew and English, a store or an integration with a tool you already use. This helps identify what the launch needs and what can come later." },
+        { heading: "Where is the service available?", text: "The service is provided remotely, by phone, email and online meetings, so it is the same for businesses in Netanya, the Sharon region and anywhere else in Israel. We can work in Hebrew or English." },
       ],
     },
   },

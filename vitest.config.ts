@@ -15,6 +15,9 @@ export default defineConfig({
       reporter: ["text", "json-summary"],
       include: [
         "lib/lead-validation.ts",
+        "lib/lead-rate-limit.ts",
+        "lib/lead-notification.ts",
+        "lib/security-headers.ts",
         "lib/i18n.ts",
         "lib/content.ts",
         "lib/blog.ts",
