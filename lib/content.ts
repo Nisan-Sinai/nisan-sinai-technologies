@@ -199,6 +199,11 @@ export type SiteContent = {
     admin: string;
     rights: string;
     navAria: string;
+    socialAria: {
+      instagram: string;
+      threads: string;
+      facebook: string;
+    };
   };
   privacy: LegalDocument;
   accessibility: LegalDocument;
@@ -593,6 +598,11 @@ const he: SiteContent = {
     admin: "כניסה לניהול",
     rights: "© 2026 ניסן סיני טכנולוגיות. כל הזכויות שמורות.",
     navAria: "קישורים בתחתית העמוד",
+    socialAria: {
+      instagram: "Instagram של ניסן סיני טכנולוגיות",
+      threads: "Threads של ניסן סיני טכנולוגיות",
+      facebook: "Facebook של ניסן סיני טכנולוגיות",
+    },
   },
   privacy: {
     metaTitle: "מדיניות פרטיות",
@@ -1092,6 +1102,11 @@ const en: SiteContent = {
     admin: "Admin login",
     rights: "© 2026 Nisan Sinai Technologies. All rights reserved.",
     navAria: "Footer links",
+    socialAria: {
+      instagram: "Instagram — Nisan Sinai Technologies",
+      threads: "Threads — Nisan Sinai Technologies",
+      facebook: "Facebook — Nisan Sinai Technologies",
+    },
   },
   privacy: {
     metaTitle: "Privacy policy",
