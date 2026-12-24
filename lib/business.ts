@@ -1,7 +1,8 @@
 /** Public identities already linked from the business website. No private data. */
 export const businessProfiles = [
-  { name: "Facebook", url: "https://www.facebook.com/NisanSinaiAI" },
-  { name: "Instagram", url: "https://www.instagram.com/nisansinaiai/" },
+  { name: "Instagram", url: "https://www.instagram.com/nisansinaiai" },
+  { name: "Threads", url: "https://www.threads.net/@nisansinaiai" },
+  { name: "Facebook", url: "https://www.facebook.com/NisanSinaiIL" },
 ] as const;
 
 export const founderProfile = "https://www.linkedin.com/in/nisansinai";

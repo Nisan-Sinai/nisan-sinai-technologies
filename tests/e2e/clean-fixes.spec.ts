@@ -271,14 +271,15 @@ test("mobile footer links stay separated and tappable", async ({ page }, testInf
   });
 
   expect(result.display).toBe("grid");
-  expect(result.count).toBe(9);
+  expect(result.count).toBe(10);
   expect(result.labels).toEqual([
     "אימייל",
     "טלפון",
     "וואטסאפ",
     "LinkedIn",
-    "Facebook",
     "Instagram",
+    "Threads",
+    "Facebook",
     "פרטיות",
     "נגישות",
     "כניסה לניהול",
