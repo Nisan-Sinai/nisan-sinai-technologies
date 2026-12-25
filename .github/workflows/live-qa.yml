@@ -19,10 +19,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: e2e-webkit-1, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts --shard=1/4 --workers 2" }
-          - { name: e2e-webkit-2, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts --shard=2/4 --workers 2" }
-          - { name: e2e-webkit-3, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts --shard=3/4 --workers 2" }
-          - { name: e2e-webkit-4, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts --shard=4/4 --workers 2" }
+          - { name: fair-computer, os: ubuntu-latest, engine: webkit, run: "node $D fair webkit computer" }
+          - { name: fair-phone, os: ubuntu-latest, engine: webkit, run: "node $D fair webkit phone" }
+          - { name: fair-sideways, os: ubuntu-latest, engine: webkit, run: "node $D fair webkit sideways" }
+          - { name: fair-mac-computer, os: macos-latest, engine: webkit, run: "node $D fair webkit computer; node $D fair webkit sideways" }
+          - { name: fair-firefox, os: ubuntu-latest, engine: firefox, run: "node $D fair firefox computer; node $D fair firefox phone" }
+          - { name: new-firefox, os: ubuntu-latest, engine: firefox, run: "npx playwright test --config $Q/cross.config.ts qa-pass accessibility-menu analytics-consent site-check-fixes --workers 3" }
+          - { name: new-webkit-1, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts qa-pass accessibility-menu analytics-consent site-check-fixes --shard=1/2 --workers 2" }
+          - { name: new-webkit-2, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts qa-pass accessibility-menu analytics-consent site-check-fixes --shard=2/2 --workers 2" }
     env:
       D: .github/live-qa/diag.mjs
       ENGINE: ${{ matrix.engine }}

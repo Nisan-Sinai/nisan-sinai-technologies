@@ -144,6 +144,28 @@ if (part === "quick") {
   }
 }
 
+if (part === "fair") {
+  // The plain home page, this branch and the live version in turn, so that neither pays for a cold start.
+  const bases = { branch: BASE, live: process.env.LIVE_URL ?? "https://nisan-sinai-technologies.vercel.app" };
+  const sizes = { computer: DESKTOP, phone: PHONE, sideways: { ...DESKTOP, viewport: { width: 667, height: 375 } } };
+  const results = {};
+  for (const [size, options] of Object.entries(sizes).filter(([size]) => !only || size === only)) for (let round = 0; round < 4; round += 1) {
+    for (const name of round % 2 ? ["live", "branch"] : ["branch", "live"]) {
+      const context = await browser.newContext(options);
+      await context.addInitScript(() => localStorage.setItem("public-analytics-consent-v1", "denied"));
+      const page = await context.newPage();
+      await page.goto(bases[name] + "/", { waitUntil: "load" });
+      await page.waitForTimeout(1200);
+      const frames = await page.evaluate(() => new Promise((done) => { let count = 0; const start = performance.now(); (function tick() { count += 1; if (performance.now() - start < 2000) requestAnimationFrame(tick); else done(count); })(); }));
+      const before = Date.now();
+      await page.locator('button[aria-controls="accessibility-tools"]').click({ timeout: 20_000 }).catch(() => {});
+      ((results[size] ??= {})[name] ??= []).push(`${frames}/${Date.now() - before}ms`);
+      await context.close();
+    }
+  }
+  for (const [size, row] of Object.entries(results)) for (const [name, values] of Object.entries(row)) console.log("fair", engine, size, name, "frames in 2s / click:", values.join("  "));
+}
+
 if (part === "speed") {
   // Frames in two seconds, and how long the page needs to answer a click, with each accessibility tool.
   const none = { largeText: false, highContrast: false, underlineLinks: false, reduceMotion: false };

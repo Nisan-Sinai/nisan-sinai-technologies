@@ -1,0 +1,40 @@
+// With the consent strip still open: which stops of the keyboard end up under it?
+import { createRequire } from "node:module";
+const { chromium } = createRequire("/tmp/")("playwright");
+const base = process.env.BASE_URL ?? "http://127.0.0.1:3100";
+const browser = await chromium.launch();
+const sizes = { phone: { width: 390, height: 844 }, small: { width: 360, height: 640 }, tablet: { width: 820, height: 1180 }, computer: { width: 1366, height: 768 } };
+await Promise.all(Object.entries(sizes).map(async ([size, viewport]) => {
+  for (const path of ["/", "/blog/website-cost-israel"]) {
+    const context = await browser.newContext({ viewport, locale: "he-IL" });
+    const page = await context.newPage();
+    await page.goto(base + path, { waitUntil: "load" });
+    await page.addStyleTag({ content: "html { scroll-behavior: auto !important }" });
+    await page.waitForTimeout(700);
+    const strip = await page.evaluate(() => { const el = document.querySelector(".analytics-consent"); if (!el) return null; const box = el.getBoundingClientRect(); return { top: Math.round(box.top), bottom: Math.round(box.bottom), left: Math.round(box.left), right: Math.round(box.right), place: getComputedStyle(el).position }; });
+    const names = [];
+    let whole = 0, part = 0, stops = 0, inStrip = [];
+    for (; stops < 140; stops += 1) {
+      await page.keyboard.press("Tab");
+      await page.waitForTimeout(15);
+      const stop = await page.evaluate(() => {
+        const el = document.activeElement, strip = document.querySelector(".analytics-consent");
+        if (!el || el === document.body) return null;
+        const a = el.getBoundingClientRect(), b = strip?.getBoundingClientRect();
+        const name = (el.getAttribute("aria-label") ?? el.textContent).trim().slice(0, 26);
+        if (!b) return { name, state: "no strip" };
+        if (strip.contains(el)) return { name, state: "in" };
+        const w = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)), h = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+        const share = (w * h) / (a.width * a.height || 1);
+        return { name, box: [a.top, a.bottom, b.top].map(Math.round).join("/"), state: share > 0.99 ? "whole" : share > 0 ? "part" : "clear" };
+      });
+      if (!stop) break;
+      if (stop.state === "whole") { whole += 1; names.push(stop.name); }
+      if (stop.state === "part") { part += 1; names.push("(part) " + stop.name + " " + stop.box); }
+      if (stop.state === "in") inStrip.push(stops);
+    }
+    console.log(size, path, JSON.stringify({ strip, stops, whole, part, inStrip, names: names.slice(0, 12) }));
+    await context.close();
+  }
+}));
+await browser.close();
