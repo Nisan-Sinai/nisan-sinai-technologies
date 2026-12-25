@@ -118,24 +118,29 @@ if (part === "keys") {
   }
 }
 if (part === "quick") {
-  // How soon after opening a guide can "back" still land in the wrong place?
-  for (const [size, options] of [["phone", PHONE], ["computer", DESKTOP]].filter(([size]) => !only || size === only)) for (const pause of [0, 40, 80, 120, 200, 300, 450]) {
+  // "Back" at different moments after a page opens, with nothing else listening.
+  const journeys = [["/", ".post-card a"], ["/blog", ".post-card a >> nth=2"], ["/en", ".service-detail-link"]];
+  for (const [size, options] of [["phone", PHONE], ["computer", DESKTOP]].filter(([size]) => !only || size === only)) for (const [path, link] of journeys) for (const pause of [0, 120, 500]) {
     const results = [];
-    for (let round = 0; round < 4; round += 1) {
-      const { context, page } = await open(options, "/");
-      const card = page.locator(".post-card a").first();
-      await card.scrollIntoViewIfNeeded();
+    for (let round = 0; round < 3; round += 1) {
+      const { context, page } = await open(options, path);
+      const target = page.locator(link).first();
+      await target.scrollIntoViewIfNeeded();
       await page.waitForTimeout(800);
       const from = await page.evaluate(() => scrollY);
-      // Counted inside the page from the moment the guide is drawn, as a visitor would see it.
-      await page.evaluate((pause) => { const wait = () => document.querySelector(".hero") ? requestAnimationFrame(wait) : setTimeout(() => history.back(), pause); requestAnimationFrame(wait); }, pause);
-      await card.click();
+      // Counted inside the page from the moment the next one is drawn, as a visitor would see it.
+      await page.evaluate(([pause, mark]) => {
+        const places = (window.__places = []);
+        const wait = () => document.querySelector(mark) ? requestAnimationFrame(wait) : setTimeout(() => { addEventListener("scroll", () => places.push(Math.round(scrollY))); history.back(); }, pause);
+        requestAnimationFrame(wait);
+      }, [pause, path === "/en" ? ".hero" : ".post-card"]);
+      await target.click();
       await page.waitForTimeout(1500);
-      const back = await page.evaluate(() => [Math.round(scrollY), location.pathname]);
-      results.push(Math.abs(back[0] - from) < 40 && back[1] === "/" ? "ok" : `${Math.round(from)}->${back}`);
+      const [y, now, places] = await page.evaluate(() => [Math.round(scrollY), location.pathname, window.__places]);
+      results.push(Math.abs(y - from) < 40 && now === path && new Set(places).size <= 2 ? "ok" : `${Math.round(from)}->${y} ${now} ${places.slice(0, 6)}`);
       await context.close();
     }
-    console.log(results.every((result) => result === "ok") ? "good" : "BAD ", engine, size, `back ${pause}ms after the guide appears:`, results.join(", "));
+    console.log(results.every((result) => result === "ok") ? "good" : "BAD ", engine, size, path, `back ${pause}ms after the page appears:`, results.join(", "));
   }
 }
 
