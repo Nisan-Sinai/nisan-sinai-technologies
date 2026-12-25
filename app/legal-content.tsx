@@ -1,11 +1,10 @@
-import LanguageSwitch from "./language-switch";
 import Breadcrumbs from "./breadcrumbs";
-import Link from "next/link";
 import LatinText from "./latin-text";
 import SiteFooter from "./site-footer";
+import SiteHeader from "./site-header";
 import { contact, getContent } from "@/lib/content";
 import { splitOnContactTokens } from "@/lib/rich-text";
-import { forwardArrow, localePath, type Locale } from "@/lib/i18n";
+import { localePath, type Locale } from "@/lib/i18n";
 
 /** Policy prose carries {email} and {phone} tokens so both stay real links. */
 function Prose({ text }: { text: string }) {
@@ -53,13 +52,9 @@ export default function LegalContent({
         {t.skipLink}
       </a>
 
+      <SiteHeader locale={locale} path={`/${document}`} />
+
       <main className="legal-page" id="legal-content">
-        <div className="article-tools">
-          <Link className="legal-back" href={localePath(locale, "/")}>
-            {page.back} <span aria-hidden="true">{forwardArrow(locale)}</span>
-          </Link>
-          <LanguageSwitch locale={locale} path={`/${document}`} />
-        </div>
         <Breadcrumbs locale={locale} items={[
           { name: `${t.brand.name} ${t.brand.suffix}`, path: localePath(locale, "/") },
           { name: page.title, path: localePath(locale, `/${document}`) },
