@@ -21,8 +21,21 @@ function makeRoom(strip: HTMLElement) {
     root.style.setProperty('--consent-room', `${Math.ceil(room)}px`);
   });
   observer.observe(strip);
+
+  // Safari leaves a link that is already on the screen in its place, even under the strip.
+  const onFocus = ({ target }: FocusEvent) => {
+    if (!(target instanceof Element) || strip.contains(target)) return;
+    const box = target.getBoundingClientRect();
+    const cover = strip.getBoundingClientRect();
+    const hidden = box.top >= cover.top && box.bottom <= cover.bottom
+      && box.left >= cover.left && box.right <= cover.right;
+    if (hidden) target.scrollIntoView({ block: 'nearest' });
+  };
+  document.addEventListener('focusin', onFocus);
+
   return () => {
     observer.disconnect();
+    document.removeEventListener('focusin', onFocus);
     root.style.removeProperty('--consent-room');
   };
 }
