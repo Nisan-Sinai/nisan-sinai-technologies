@@ -1,7 +1,8 @@
 name: Branch QA in Safari and Firefox
 
-# Temporary. It builds this branch with made-up database values and tests it on
-# the runner itself, so nothing reaches the live site or the database.
+# Temporary. It builds this branch and the live version with made-up database
+# values and compares them on the runner itself, so nothing reaches the live
+# site or the database.
 on:
   push:
     branches: [claude/project-thread-o866rb]
@@ -14,21 +15,19 @@ jobs:
   qa:
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 14
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: glide-mac-alone, os: macos-latest, engine: webkit, run: "node $Q/glide.mjs webkit 4 1" }
-          - { name: glide-mac-busy, os: macos-latest, engine: webkit, run: "node $Q/glide.mjs webkit 8 3" }
-          - { name: glide-mac-again, os: macos-latest, engine: webkit, run: "node $Q/glide.mjs webkit 8 3" }
-          - { name: glide-webkit, os: ubuntu-latest, engine: webkit, run: "node $Q/glide.mjs webkit 8 3; node $Q/native.mjs webkit" }
-          - { name: glide-firefox, os: ubuntu-latest, engine: firefox, run: "node $Q/glide.mjs firefox 6 3; node $Q/native.mjs firefox" }
+          - { name: load-mac, os: macos-latest, run: "for i in 1 2 3; do for v in old new; do serve $v; node $Q/load.mjs $v $i 6; done; done; node $Q/consent.mjs webkit" }
+          - { name: load-linux, os: ubuntu-latest, run: "for i in 1 2; do for v in old new; do serve $v; node $Q/load.mjs $v $i 3; done; done" }
+          - { name: tests-phone-linux, os: ubuntu-latest, run: "for i in 1 2; do for v in old new; do serve $v; tests phone; done; done; tests phone back" }
+          - { name: tests-computer-linux, os: ubuntu-latest, run: "for i in 1 2; do for v in old new; do serve $v; tests computer; done; done; tests computer back" }
+          - { name: tests-mac, os: macos-latest, run: "for i in 1 2; do for v in old new; do serve $v; tests phone; tests computer; done; done; tests phone back; tests computer back" }
     env:
-      ENGINE: ${{ matrix.engine }}
+      ENGINE: webkit
       Q: .github/live-qa
-      BASE_URL: http://127.0.0.1:3100
-      OUT_DIR: ${{ github.workspace }}/../qa-out
       PW_FROM: ${{ github.workspace }}/
       NEXT_TELEMETRY_DISABLED: 1
       SUPABASE_URL: https://qa-only.supabase.co
@@ -40,12 +39,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.engine }}
-      - run: npm run build:vercel
+      - run: npx playwright install --with-deps webkit
       - run: |
-          npm run start:vercel -- -p 3100 -H 127.0.0.1 > ../server.log 2>&1 &
-          server=$!
-          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:3100/ && break; sleep 0.5; done
+          source $Q/compare.sh
+          set +e +u
+          slow='accessibility menu applies|optional analytics offers|every menu link shows|phone held sideways still|no serious or critical|language switch moves'
+          tests() {
+            only="$slow"; [ "${2:-}" = back ] && only='returns to the home page after a link'
+            npx playwright test --config $Q/compare.config.ts --project "$1" --grep "$only" 2>&1 | grep -E '^ +[^ ]+ +[0-9]+ \[|passed|failed|Error:' || true
+          }
           run() { ${{ matrix.run }}; }
-          ( run ) 2>&1 | cat
-          kill $server || true
+          run 2>&1 | cat
+          exit 0
