@@ -1,0 +1,50 @@
+name: Branch QA in Safari and Firefox
+
+# Temporary. It builds this branch with made-up database values and tests it on
+# the runner itself, so nothing reaches the live site or the database.
+on:
+  push:
+    branches: [claude/project-thread-o866rb]
+    paths: [.github/workflows/live-qa.yml, .github/live-qa/**]
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: header-webkit-mac, os: macos-latest, engine: webkit, run: "node $Q/header.mjs paths webkit; node $Q/header.mjs menu webkit" }
+          - { name: places-webkit, os: ubuntu-latest, engine: webkit, run: "node $Q/header.mjs places webkit; node $Q/pages.mjs webkit 390,667x375,1366" }
+          - { name: header-firefox, os: ubuntu-latest, engine: firefox, run: "node $Q/header.mjs places firefox; node $Q/header.mjs paths firefox; node $Q/header.mjs menu firefox" }
+          - { name: pages-firefox, os: ubuntu-latest, engine: firefox, run: "node $Q/pages.mjs firefox 390,667x375,1366" }
+    env:
+      Q: .github/live-qa
+      PATHS: /privacy /accessibility /en/privacy /en/accessibility
+      BASE_URL: http://127.0.0.1:3100
+      OUT_DIR: ${{ github.workspace }}/../qa-out
+      PW_FROM: ${{ github.workspace }}/
+      NEXT_TELEMETRY_DISABLED: 1
+      SUPABASE_URL: https://qa-only.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_qa_only_not_a_real_key
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run build:vercel
+      - run: |
+          npm run start:vercel -- -p 3100 -H 127.0.0.1 > ../server.log 2>&1 &
+          server=$!
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:3100/ && break; sleep 0.5; done
+          run() { ${{ matrix.run }}; }
+          ( run ) 2>&1 | cat
+          kill $server || true
