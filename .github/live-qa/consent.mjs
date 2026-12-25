@@ -1,9 +1,11 @@
 // With the consent strip still open: which stops of the keyboard end up under it?
 import { createRequire } from "node:module";
-const { chromium } = createRequire("/tmp/")("playwright");
+const engine = process.argv[2] ?? "chromium";
+const playwright = createRequire(import.meta.url)("playwright");
+const key = engine === "webkit" ? "Alt+Tab" : "Tab";
 const base = process.env.BASE_URL ?? "http://127.0.0.1:3100";
-const browser = await chromium.launch();
-const sizes = { phone: { width: 390, height: 844 }, small: { width: 360, height: 640 }, tablet: { width: 820, height: 1180 }, computer: { width: 1366, height: 768 } };
+const browser = await playwright[engine].launch();
+const sizes = { phone: { width: 390, height: 844 }, small: { width: 360, height: 640 }, tablet: { width: 820, height: 1180 }, computer: { width: 1366, height: 768 }, tall: { width: 360, height: 800 }, sideways: { width: 667, height: 375 } };
 await Promise.all(Object.entries(sizes).map(async ([size, viewport]) => {
   for (const path of ["/", "/blog/website-cost-israel"]) {
     const context = await browser.newContext({ viewport, locale: "he-IL" });
@@ -15,8 +17,8 @@ await Promise.all(Object.entries(sizes).map(async ([size, viewport]) => {
     const names = [];
     let whole = 0, part = 0, stops = 0, inStrip = [];
     for (; stops < 140; stops += 1) {
-      await page.keyboard.press("Tab");
-      await page.waitForTimeout(15);
+      await page.keyboard.press(key);
+      await page.waitForTimeout(engine === "chromium" ? 15 : 40);
       const stop = await page.evaluate(() => {
         const el = document.activeElement, strip = document.querySelector(".analytics-consent");
         if (!el || el === document.body) return null;
@@ -33,7 +35,7 @@ await Promise.all(Object.entries(sizes).map(async ([size, viewport]) => {
       if (stop.state === "part") { part += 1; names.push("(part) " + stop.name + " " + stop.box); }
       if (stop.state === "in") inStrip.push(stops);
     }
-    console.log(size, path, JSON.stringify({ strip, stops, whole, part, inStrip, names: names.slice(0, 12) }));
+    console.log(whole ? "BAD " : "good", engine, size, path, JSON.stringify({ strip, stops, whole, part, inStrip, names: names.slice(0, 12) }));
     await context.close();
   }
 }));
