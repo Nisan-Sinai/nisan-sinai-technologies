@@ -1,20 +1,20 @@
 /**
- * Policy copy carries an {email} token so the address stays a real link in
- * every language. Splitting is kept out of the component so it can be tested
- * as a pure function rather than through a rendered tree.
+ * Policy copy carries {email} and {phone} tokens so both stay real links in
+ * every language, and so the number is never cut in two at the end of a line.
+ * Splitting is kept out of the component so it can be tested as a pure
+ * function rather than through a rendered tree.
  */
-export type TextSegment = { type: "text"; value: string } | { type: "email" };
+export type TextSegment = { type: "text"; value: string } | { type: "email" } | { type: "phone" };
 
-export function splitOnEmailToken(body: string): TextSegment[] {
-  const parts = body.split("{email}");
-  const segments: TextSegment[] = [];
-
-  parts.forEach((part, index) => {
-    if (part !== "") segments.push({ type: "text", value: part });
-    if (index < parts.length - 1) segments.push({ type: "email" });
-  });
-
-  return segments;
+export function splitOnContactTokens(body: string): TextSegment[] {
+  return body
+    .split(/(\{(?:email|phone)\})/)
+    .filter((part) => part !== "")
+    .map((part) => {
+      if (part === "{email}") return { type: "email" };
+      if (part === "{phone}") return { type: "phone" };
+      return { type: "text", value: part };
+    });
 }
 
 /**

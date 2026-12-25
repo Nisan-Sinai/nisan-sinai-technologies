@@ -12,9 +12,10 @@ export type MenuItem = { href: string; label: string };
  * Everything a disclosure owes the reader is here on purpose: the button
  * reports its state through aria-expanded, Escape closes the panel and hands
  * focus back to the button, Tab is kept inside the panel while it is open, a
- * click outside dismisses it, and the page behind it cannot scroll. The panel
- * is not rendered at all while closed, so its links are never focusable from
- * the outside.
+ * click outside dismisses it, and the page behind it cannot scroll (a rule in
+ * globals.css, next to the width that shows this menu). The panel is not
+ * rendered at all while closed, so its links are never focusable from the
+ * outside.
  */
 export default function MobileMenu({
   label,
@@ -34,10 +35,6 @@ export default function MobileMenu({
 
   useEffect(() => {
     if (!open) return;
-
-    const { body } = document;
-    const previousOverflow = body.style.overflow;
-    body.style.overflow = "hidden";
 
     const panel = panelRef.current;
     panel?.querySelector("a")?.focus();
@@ -78,7 +75,6 @@ export default function MobileMenu({
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("mousedown", onPointerDown);
-      body.style.overflow = previousOverflow;
     };
   }, [open]);
 

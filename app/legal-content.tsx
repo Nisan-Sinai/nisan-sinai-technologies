@@ -4,22 +4,30 @@ import Link from "next/link";
 import LatinText from "./latin-text";
 import SiteFooter from "./site-footer";
 import { contact, getContent } from "@/lib/content";
-import { splitOnEmailToken } from "@/lib/rich-text";
+import { splitOnContactTokens } from "@/lib/rich-text";
 import { forwardArrow, localePath, type Locale } from "@/lib/i18n";
 
-/** Policy prose carries an {email} token so the address stays a real link. */
+/** Policy prose carries {email} and {phone} tokens so both stay real links. */
 function Prose({ text }: { text: string }) {
   return (
     <p>
-      {splitOnEmailToken(text).map((segment, index) =>
-        segment.type === "email" ? (
-          <a href={`mailto:${contact.email}`} key={index} lang="en">
-            {contact.email}
-          </a>
-        ) : (
-          <LatinText key={index} text={segment.value} />
-        ),
-      )}
+      {splitOnContactTokens(text).map((segment, index) => {
+        if (segment.type === "email") {
+          return (
+            <a href={`mailto:${contact.email}`} key={index} lang="en">
+              {contact.email}
+            </a>
+          );
+        }
+        if (segment.type === "phone") {
+          return (
+            <a href={`tel:${contact.phoneHref}`} key={index}>
+              {contact.phoneDisplay}
+            </a>
+          );
+        }
+        return <LatinText key={index} text={segment.value} />;
+      })}
     </p>
   );
 }
@@ -46,11 +54,12 @@ export default function LegalContent({
       </a>
 
       <main className="legal-page" id="legal-content">
-        <Link className="legal-back" href={localePath(locale, "/")}>
-          {page.back} <span aria-hidden="true">{forwardArrow(locale)}</span>
-        </Link>
-
-        <div className="article-tools"><LanguageSwitch locale={locale} path={`/${document}`} /></div>
+        <div className="article-tools">
+          <Link className="legal-back" href={localePath(locale, "/")}>
+            {page.back} <span aria-hidden="true">{forwardArrow(locale)}</span>
+          </Link>
+          <LanguageSwitch locale={locale} path={`/${document}`} />
+        </div>
         <Breadcrumbs locale={locale} items={[
           { name: `${t.brand.name} ${t.brand.suffix}`, path: localePath(locale, "/") },
           { name: page.title, path: localePath(locale, `/${document}`) },

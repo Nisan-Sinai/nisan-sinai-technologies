@@ -296,7 +296,7 @@
   margin: 0;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 32.5em) {
   .admin-inbox-search {
     flex-basis: 100%;
   }

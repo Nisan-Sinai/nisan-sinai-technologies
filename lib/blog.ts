@@ -28,7 +28,7 @@ const he: BlogPost[] = [
   "excerpt": "בדיקות מעשיות לתוכן, סריקה, זהות עסקית ומדידה — ומה llms.txt יכול ולא יכול לעשות.",
   "date": "2026-10-29",
   "modified": "2026-10-29",
-  "readingTime": "4 דקות קריאה",
+  "readingTime": "2 דקות קריאה",
   "intro": "כדי שמנוע חיפוש או עוזר AI יוכל להציג עסק, הוא צריך למצוא תוכן ציבורי, להבין מי העסק ומה הוא מציע ולהצליב מידע אמין. הדרך המעשית מתחילה באתר ברור ונגיש, ולא בהבטחה להופיע בכל תשובה.",
   "sections": [
     {
@@ -83,7 +83,7 @@ const he: BlogPost[] = [
     date: "2026-08-13",
     modified: "2026-10-29",
     sources: [],
-    readingTime: "6 דקות קריאה",
+    readingTime: "2 דקות קריאה",
     intro:
       "הצעות מחיר לאתר יכולות לתאר מוצרים שונים: עמוד תדמית, חנות או מערכת עם הרשאות וחיבורים לנתונים. כדי להשוות ביניהן, צריך להתחיל מהיקף העבודה, מתוצרי המסירה ומהתחזוקה, ולא מהסכום בלבד.",
     sections: [
@@ -91,7 +91,7 @@ const he: BlogPost[] = [
         title: "שלוש שכבות מחיר, לא אחת",
         body: [
           "השוואה מתחילה בסוג הפתרון: אתר שמבוסס על תבנית עם התאמות קלות, אתר בעיצוב ייעודי לעסק, או מערכת שנכתבת בקוד ומשתלבת עם מערכות קיימות. לכל אפשרות רמת מורכבות אחרת, ולכן המחיר נקבע לפי האפיון ולא לפי שם השירות בלבד.",
-          "כשמשווים הצעה מהשכבה הראשונה להצעה מהשכבה השלישית ומתייחסים אליהן כאל אותו דבר, ההפרש נראה שרירותי. הוא לא. הוא בדיוק מה שההפרש בין המוצרים.",
+          "כשמשווים הצעה מהשכבה הראשונה להצעה מהשכבה השלישית ומתייחסים אליהן כאל אותו דבר, ההפרש נראה שרירותי. הוא לא. הוא בדיוק ההפרש בין המוצרים.",
         ],
       },
       {
@@ -125,7 +125,7 @@ const he: BlogPost[] = [
     date: "2026-08-13",
     modified: "2026-10-29",
     sources: [{ title: "נגישות אתרי אינטרנט — נציבות שוויון זכויות", url: "https://www.gov.il/he/pages/website_accessibility" }, { title: "W3C — Web Accessibility Initiative", url: "https://www.w3.org/WAI/fundamentals/accessibility-intro/" }],
-    readingTime: "5 דקות קריאה",
+    readingTime: "2 דקות קריאה",
     intro:
       "הנגישות היא הנושא שבעלי עסקים הכי מופתעים לגלות שהוא חל עליהם, ובדרך כלל מגלים את זה מאוחר. הנה התמונה, בלי הפחדות ובלי הבטחות מוגזמות.",
     sections: [
@@ -167,7 +167,7 @@ const he: BlogPost[] = [
     date: "2026-08-13",
     modified: "2026-10-29",
     sources: [],
-    readingTime: "5 דקות קריאה",
+    readingTime: "2 דקות קריאה",
     intro:
       "העצה הכנה לרוב העסקים היא להתחיל עם מערכת מדף. היא זולה, היא עובדת מחר, ומישהו אחר מתחזק אותה. השאלה המעניינת היא מתי היא מפסיקה להשתלם — ולזה יש סימנים ברורים.",
     sections: [
@@ -211,7 +211,7 @@ const en: BlogPost[] = [
   "excerpt": "Practical checks for content, crawling, business identity and measurement, including the limits of llms.txt.",
   "date": "2026-10-29",
   "modified": "2026-10-29",
-  "readingTime": "4 min read",
+  "readingTime": "2 min read",
   "intro": "A search engine or AI assistant needs to find public content, understand the business and its services, and corroborate reliable information. Start with a clear, accessible website and measurable checks rather than promises of appearing in every answer.",
   "sections": [
     {
@@ -266,7 +266,7 @@ const en: BlogPost[] = [
     date: "2026-08-13",
     modified: "2026-10-29",
     sources: [],
-    readingTime: "6 min read",
+    readingTime: "2 min read",
     intro:
       "Website quotes can describe different products: a brochure page, an online store, or a system with permissions and data integrations. Compare scope, deliverables and maintenance before comparing the final amount.",
     sections: [
@@ -308,7 +308,7 @@ const en: BlogPost[] = [
     date: "2026-08-13",
     modified: "2026-10-29",
     sources: [{ title: "Website accessibility — Israeli Commission for Equal Rights", url: "https://www.gov.il/he/pages/website_accessibility" }, { title: "W3C — Web Accessibility Initiative", url: "https://www.w3.org/WAI/fundamentals/accessibility-intro/" }],
-    readingTime: "5 min read",
+    readingTime: "2 min read",
     intro:
       "Accessibility is the requirement business owners are most surprised to learn applies to them, and they usually learn it late. Here is the picture, without scare tactics and without overpromising.",
     sections: [
@@ -350,7 +350,7 @@ const en: BlogPost[] = [
     date: "2026-08-13",
     modified: "2026-10-29",
     sources: [],
-    readingTime: "5 min read",
+    readingTime: "2 min read",
     intro:
       "The honest advice for most businesses is to start with an off-the-shelf system. It is cheap, it works tomorrow, and somebody else maintains it. The interesting question is when it stops paying for itself — and that has clear signs.",
     sections: [

@@ -208,15 +208,19 @@
   scroll-behavior: auto !important;
 }
 
-:global(html[data-a11y-reduce-motion="true"] *),
-:global(html[data-a11y-reduce-motion="true"] *::before),
-:global(html[data-a11y-reduce-motion="true"] *::after) {
+/* Only the html part is inside :global. With the whole selector inside it, the
+   build folds the list into :is(), where ::before and ::after match nothing. */
+:global(html[data-a11y-reduce-motion="true"]) *,
+:global(html[data-a11y-reduce-motion="true"]) *::before,
+:global(html[data-a11y-reduce-motion="true"]) *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.001ms !important;
+  /* Not a very short time: with one, a change of the text size starts a
+     transition for every element, and Safari stands still for seconds. */
+  transition: none !important;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 30em) {
   .widget {
     inset-inline-start: 0.65rem;
     bottom: max(0.65rem, env(safe-area-inset-bottom));

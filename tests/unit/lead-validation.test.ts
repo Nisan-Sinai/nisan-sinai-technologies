@@ -36,6 +36,29 @@ describe("parseContactLead", () => {
     });
   });
 
+  it.each([
+    ["\u202a+972 58-717-0978\u202c", "+972 58-717-0978"],
+    ["\u2066058-7170978\u2069", "058-7170978"],
+    ["\u200f058-7170978\ufeff", "058-7170978"],
+    ["058\u20137170978", "058-7170978"],
+    ["058\u05be7170978", "058-7170978"],
+    ["058/7170978", "058-7170978"],
+    ["058\u00a0717\u00a00978", "058 717 0978"],
+    ["(058) 717.0978", "(058) 717.0978"],
+  ])("accepts a pasted phone number %#", (pasted, phone) => {
+    expect(parseContactLead({ ...validLead, phone: pasted })).toMatchObject({
+      success: true,
+      lead: { phone },
+    });
+  });
+
+  it.each(["-------", ". . . . .", "+972 5", "058-717097a", "0587170978 0587170978 0587170978"])(
+    "refuses %j as a phone number",
+    (phone) => {
+      expect(parseContactLead({ ...validLead, phone })).toEqual({ success: false, fields: ["phone"] });
+    },
+  );
+
   it("accepts empty optional fields", () => {
     expect(
       parseContactLead({
