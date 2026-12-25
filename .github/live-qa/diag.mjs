@@ -150,7 +150,7 @@ if (part === "fair") {
   const sizes = { computer: DESKTOP, phone: PHONE, sideways: { ...DESKTOP, viewport: { width: 667, height: 375 } } };
   const results = {};
   for (const [size, options] of Object.entries(sizes).filter(([size]) => !only || size === only)) for (let round = 0; round < 4; round += 1) {
-    for (const name of round % 2 ? ["live", "branch"] : ["branch", "live"]) {
+    for (const name of (round % 2 === 0) === (process.env.FIRST === "live") ? ["live", "branch"] : ["branch", "live"]) {
       const context = await browser.newContext(options);
       await context.addInitScript(() => localStorage.setItem("public-analytics-consent-v1", "denied"));
       const page = await context.newPage();
