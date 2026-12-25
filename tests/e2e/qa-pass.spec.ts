@@ -248,7 +248,7 @@ test("Windows high contrast shows the edge of the send button", async ({ page })
 });
 
 test.describe("without JavaScript", () => {
-  test.use({ javaScriptEnabled: false });
+  test.use({ javaScriptEnabled: false, storageState: { cookies: [], origins: [] } });
 
   test("the form offers the phone and keeps the details out of the address", async ({ page }) => {
     await page.goto("/");

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, ReactNode, useState } from "react";
+import { flushSync } from "react-dom";
 import type { SiteContent } from "@/lib/content";
 import { trackPublicConversion, type AnalyticsConfig } from "@/lib/analytics-runtime";
 import { contact } from "@/lib/content";
@@ -37,13 +38,18 @@ export default function ContactForm({
   const [invalidFields, setInvalidFields] = useState<LeadField[]>([]);
 
   function showInvalid(form: HTMLFormElement, fields: LeadField[]) {
-    setInvalidFields(fields);
-    setStatus("invalid");
+    // The reasons are on the page before the cursor moves, so a screen reader
+    // reads them with the field and nothing shifts while the page scrolls.
+    flushSync(() => {
+      setInvalidFields(fields);
+      setStatus("invalid");
+    });
     const first = form.elements.namedItem(fields[0]);
     if (first instanceof HTMLElement) {
-      // On its own, Safari scrolls the field to a place under the fixed header.
+      // On its own, Safari scrolls the field to a place under the fixed header,
+      // and on a phone it gives up a gliding scroll halfway.
       first.focus({ preventScroll: true });
-      first.scrollIntoView({ block: "center" });
+      first.scrollIntoView({ block: "center", behavior: "instant" });
     }
   }
 
