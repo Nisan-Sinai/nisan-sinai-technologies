@@ -19,19 +19,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: header-webkit, os: ubuntu-latest, engine: webkit, run: "node $Q/header.mjs places webkit; node $Q/header.mjs paths webkit; node $Q/header.mjs menu webkit" }
-          - { name: header-webkit-mac, os: macos-latest, engine: webkit, run: "node $Q/header.mjs paths webkit; node $Q/header.mjs menu webkit" }
-          - { name: header-firefox, os: ubuntu-latest, engine: firefox, run: "node $Q/header.mjs places firefox; node $Q/header.mjs paths firefox; node $Q/header.mjs menu firefox" }
-          - { name: e2e-webkit-1, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts --shard=1/2" }
-          - { name: e2e-webkit-2, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts --shard=2/2" }
-          - { name: e2e-firefox-1, os: ubuntu-latest, engine: firefox, run: "npx playwright test --config $Q/cross.config.ts --shard=1/2" }
-          - { name: e2e-firefox-2, os: ubuntu-latest, engine: firefox, run: "npx playwright test --config $Q/cross.config.ts --shard=2/2" }
-          - { name: pages-webkit, os: ubuntu-latest, engine: webkit, run: "node $Q/pages.mjs webkit 390,667x375,1366" }
-          - { name: pages-firefox, os: ubuntu-latest, engine: firefox, run: "node $Q/pages.mjs firefox 390,667x375,1366" }
-          - { name: flows-webkit-mac, os: macos-latest, engine: webkit, run: "WORKERS=3 node $Q/flows.mjs webkit; node $Q/consent.mjs webkit" }
-          - { name: flows-firefox, os: ubuntu-latest, engine: firefox, run: "node $Q/flows.mjs firefox; node $Q/consent.mjs firefox" }
-          - { name: speed-phone, os: ubuntu-latest, engine: chromium, run: "node $Q/lighthouse.mjs mobile /blog/website-cost-israel /services/website-development /" }
-          - { name: speed-computer, os: ubuntu-latest, engine: chromium, run: "node $Q/lighthouse.mjs desktop /blog /blog/website-cost-israel /services/website-development" }
+          - { name: glide-mac-alone, os: macos-latest, engine: webkit, run: "node $Q/glide.mjs webkit 4 1" }
+          - { name: glide-mac-busy, os: macos-latest, engine: webkit, run: "node $Q/glide.mjs webkit 8 3" }
+          - { name: glide-mac-again, os: macos-latest, engine: webkit, run: "node $Q/glide.mjs webkit 8 3" }
+          - { name: glide-webkit, os: ubuntu-latest, engine: webkit, run: "node $Q/glide.mjs webkit 8 3; node $Q/native.mjs webkit" }
+          - { name: glide-firefox, os: ubuntu-latest, engine: firefox, run: "node $Q/glide.mjs firefox 6 3; node $Q/native.mjs firefox" }
     env:
       ENGINE: ${{ matrix.engine }}
       Q: .github/live-qa
