@@ -31,11 +31,12 @@ export default function BlogIndex({ locale }: { locale: Locale }) {
       </a>
 
       <main className="legal-page" id="blog-content">
-        <Link className="legal-back" href={localePath(locale, "/")}>
-          {t.privacy.back} <span aria-hidden="true">{arrow}</span>
-        </Link>
-
-        <div className="article-tools"><LanguageSwitch locale={locale} path="/blog" /></div>
+        <div className="article-tools">
+          <Link className="legal-back" href={localePath(locale, "/")}>
+            {t.privacy.back} <span aria-hidden="true">{arrow}</span>
+          </Link>
+          <LanguageSwitch locale={locale} path="/blog" />
+        </div>
         <Breadcrumbs locale={locale} items={[
           { name: `${t.brand.name} ${t.brand.suffix}`, path: localePath(locale, "/") },
           { name: t.blog.kicker, path: localePath(locale, "/blog") },

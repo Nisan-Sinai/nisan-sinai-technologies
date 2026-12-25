@@ -149,8 +149,8 @@ describe("site content", () => {
     // The Israeli service-accessibility regulations require the statement to
     // name the standard it claims and to give a coordinator who can be reached.
     const required: Record<Locale, string[]> = {
-      he: ["5568", "AA", "רכז הנגישות", "058-7170978", "{email}"],
-      en: ["5568", "AA", "coordinator", "058-7170978", "{email}"],
+      he: ["5568", "AA", "רכז הנגישות", "{phone}", "{email}"],
+      en: ["5568", "AA", "coordinator", "{phone}", "{email}"],
     };
 
     for (const locale of locales) {

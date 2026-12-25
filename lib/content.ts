@@ -154,6 +154,8 @@ export type SiteContent = {
     fieldErrors: Record<LeadField, string>;
     invalid: string;
     tooManyBefore: string;
+    /** For a browser with JavaScript off, where the form cannot be sent. */
+    noScript: string;
   };
   pricing: {
     kicker: string;
@@ -489,7 +491,8 @@ const he: SiteContent = {
     fieldErrors: {
       name: "יש למלא שם מלא, לפחות 2 תווים.",
       business_name: "שם העסק ארוך מדי, עד 100 תווים.",
-      phone: "יש למלא מספר טלפון תקין, למשל 050-0000000.",
+      // \u2060 (word joiner) keeps the number on one line.
+      phone: "יש למלא מספר טלפון תקין, למשל 050\u2060-\u20600000000.",
       email: "כתובת האימייל אינה תקינה. אפשר לתקן או להשאיר ריק.",
       service: "יש לבחור סוג פרויקט מהרשימה.",
       message: "יש לכתוב כמה מילים על הפרויקט, בין 10 ל־1,500 תווים.",
@@ -497,6 +500,7 @@ const he: SiteContent = {
     },
     invalid: "הטופס עוד לא נשלח. יש לתקן את השדות המסומנים.",
     tooManyBefore: "נשלחו יותר מדי פניות בזמן קצר. אפשר לנסות שוב מאוחר יותר או לפנות אליי ישירות ב־",
+    noScript: "כדי לשלוח את הטופס צריך להפעיל JavaScript בדפדפן. אפשר גם לפנות אליי ישירות ב־",
   },
   pricing: {
     kicker: "השקעה חכמה",
@@ -613,7 +617,7 @@ const he: SiteContent = {
     privacy: "פרטיות",
     accessibility: "נגישות",
     admin: "כניסה לניהול",
-    rights: "© 2026 ניסן סיני טכנולוגיות. כל הזכויות שמורות.",
+    rights: "© ניסן סיני טכנולוגיות. כל הזכויות שמורות.",
     navAria: "קישורים בתחתית העמוד",
     socialAria: {
       instagram: "Instagram של ניסן סיני טכנולוגיות",
@@ -628,7 +632,7 @@ const he: SiteContent = {
     contact: "יצירת קשר",
   },
   privacy: {
-    metaTitle: "מדיניות פרטיות",
+    metaTitle: "מדיניות פרטיות | ניסן סיני טכנולוגיות",
     metaDescription:
       "איזה מידע נאסף באתר ניסן סיני טכנולוגיות, למה הוא משמש, למי הוא מועבר ואילו זכויות עומדות לך לפי חוק הגנת הפרטיות.",
     back: "חזרה לאתר",
@@ -640,7 +644,7 @@ const he: SiteContent = {
     sections: [
       {
         title: "מי אחראי למידע",
-        body: "בעל המאגר והאחראי על המידע הוא ניסן סיני, ניסן סיני טכנולוגיות, ישראל. לכל פנייה בנושא פרטיות אפשר לפנות ישירות בכתובת {email} או בטלפון 058-7170978.",
+        body: "בעל המאגר והאחראי על המידע הוא ניסן סיני, ניסן סיני טכנולוגיות, ישראל. לכל פנייה בנושא פרטיות אפשר לפנות ישירות בכתובת {email} או בטלפון {phone}.",
       },
       {
         title: "איזה מידע נאסף",
@@ -692,7 +696,7 @@ const he: SiteContent = {
     ],
   },
   accessibility: {
-    metaTitle: "הצהרת נגישות",
+    metaTitle: "הצהרת נגישות | ניסן סיני טכנולוגיות",
     metaDescription:
       "הצהרת הנגישות של אתר ניסן סיני טכנולוגיות: התקן שלפיו האתר נבנה, ההתאמות שבוצעו ופרטי רכז הנגישות.",
     back: "חזרה לאתר",
@@ -733,7 +737,7 @@ const he: SiteContent = {
       },
       {
         title: "רכז הנגישות",
-        body: "רכז הנגישות הוא ניסן סיני. לפניות בנושא נגישות האתר: {email} או בטלפון 058-7170978. אשיב לכל פנייה בנושא נגישות בתוך 7 ימי עבודה לכל היותר, ואם נדרש תיקון — אבצע אותו בהקדם האפשרי ואעדכן אותך כשהושלם.",
+        body: "רכז הנגישות הוא ניסן סיני. לפניות בנושא נגישות האתר: {email} או בטלפון {phone}. אשיב לכל פנייה בנושא נגישות בתוך 7 ימי עבודה לכל היותר, ואם נדרש תיקון — אבצע אותו בהקדם האפשרי ואעדכן אותך כשהושלם.",
       },
     ],
   },
@@ -1010,7 +1014,8 @@ const en: SiteContent = {
     fieldErrors: {
       name: "Enter your full name, at least 2 characters.",
       business_name: "The business name is too long, up to 100 characters.",
-      phone: "Enter a valid phone number, for example 050-0000000.",
+      // \u2060 (word joiner) keeps the number on one line.
+      phone: "Enter a valid phone number, for example 050\u2060-\u20600000000.",
       email: "This email address isn't valid. Correct it or leave it empty.",
       service: "Choose a project type from the list.",
       message: "Write a few words about the project, between 10 and 1,500 characters.",
@@ -1018,6 +1023,7 @@ const en: SiteContent = {
     },
     invalid: "The form hasn't been sent yet. Please correct the marked fields.",
     tooManyBefore: "Too many requests were sent in a short time. Try again later or reach me directly at ",
+    noScript: "Sending this form needs JavaScript turned on in the browser. You can also reach me directly at ",
   },
   pricing: {
     kicker: "Smart investment",
@@ -1134,7 +1140,7 @@ const en: SiteContent = {
     privacy: "Privacy",
     accessibility: "Accessibility",
     admin: "Admin login",
-    rights: "© 2026 Nisan Sinai Technologies. All rights reserved.",
+    rights: "© Nisan Sinai Technologies. All rights reserved.",
     navAria: "Footer links",
     socialAria: {
       instagram: "Instagram — Nisan Sinai Technologies",
@@ -1149,19 +1155,19 @@ const en: SiteContent = {
     contact: "Contact me",
   },
   privacy: {
-    metaTitle: "Privacy policy",
+    metaTitle: "Privacy policy | Nisan Sinai Technologies",
     metaDescription:
       "What the Nisan Sinai Technologies site collects, what it is used for, who it is shared with, and the rights you hold under Israeli privacy law.",
     back: "Back to the site",
     kicker: "Privacy",
     title: "Privacy policy",
-    updated: "Last updated: 15 October 2026",
+    updated: "Last updated: 25 December 2026",
     intro:
       "This page explains what personal data the site collects, what it is used for, who it is passed to, how long it is kept and the rights you hold under the Israeli Protection of Privacy Law, 5741-1981 and its regulations.",
     sections: [
       {
         title: "Who is responsible for the data",
-        body: "The database owner and controller is Nisan Sinai, Nisan Sinai Technologies, Israel. For anything to do with privacy, write to {email} or call 058-7170978.",
+        body: "The database owner and controller is Nisan Sinai, Nisan Sinai Technologies, Israel. For anything to do with privacy, write to {email} or call {phone}.",
       },
       {
         title: "What is collected",
@@ -1173,7 +1179,7 @@ const en: SiteContent = {
       },
       {
         title: "Who it is shared with",
-        body: "The site is hosted by Vercel Inc. and enquiries are stored with Supabase Inc. Both act purely as infrastructure providers, process the data on my instructions and may not use it for their own purposes. Their servers are outside Israel, in countries whose level of protection for personal data is no lower than Israel's, in line with the Protection of Privacy Regulations (Transfer of Data to Databases Abroad), 5761-2001. Beyond that the data goes to no one, unless disclosure is required by law or by order of a competent authority.",
+        body: "The site is hosted by Vercel Inc. and enquiries are stored with Supabase Inc. Both act purely as infrastructure providers, process the data on my instructions and may not use it for their own purposes. Their servers are outside Israel, in countries whose level of protection for personal data is no lower than Israel's, in line with the Protection of Privacy Regulations (Transfer of Data to Databases Abroad), 5761-2001. Measurement data collected with your consent is also processed by Google, as described below. Beyond that the data goes to no one, unless disclosure is required by law or by order of a competent authority.",
       },
       {
         title: "How it is secured",
@@ -1213,7 +1219,7 @@ const en: SiteContent = {
     ],
   },
   accessibility: {
-    metaTitle: "Accessibility statement",
+    metaTitle: "Accessibility statement | Nisan Sinai Technologies",
     metaDescription:
       "The accessibility statement for the Nisan Sinai Technologies site: the standard it was built to, the adjustments made, and the accessibility coordinator's details.",
     back: "Back to the site",
@@ -1254,7 +1260,7 @@ const en: SiteContent = {
       },
       {
         title: "Accessibility coordinator",
-        body: "The accessibility coordinator is Nisan Sinai. For anything to do with the accessibility of this site: {email} or 058-7170978. I answer accessibility enquiries within 7 working days at the latest, and where a fix is needed I make it as soon as I can and let you know once it is done.",
+        body: "The accessibility coordinator is Nisan Sinai. For anything to do with the accessibility of this site: {email} or {phone}. I answer accessibility enquiries within 7 working days at the latest, and where a fix is needed I make it as soon as I can and let you know once it is done.",
       },
     ],
   },

@@ -531,6 +531,7 @@ export default function AdminDashboard({
               <span>אימייל</span>
               <input
                 type="email"
+                dir="ltr"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 autoComplete="username"

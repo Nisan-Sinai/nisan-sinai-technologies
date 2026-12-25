@@ -33,7 +33,11 @@ type ValidationResult =
   | { success: false; fields: LeadField[] };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const phonePattern = /^[0-9+().\s-]{7,24}$/;
+const phonePattern = /^[0-9+(). -]{7,24}$/;
+// A number copied from iPhone contacts or WhatsApp comes wrapped in invisible
+// direction marks, and one copied from a document may have a long dash.
+const invisibleMarks = /[\u200b-\u200f\u202a-\u202e\u2060\u2066-\u2069\ufeff]/g;
+const dashes = /[\u05be\u2010-\u2015\u2212/]/g;
 const allowedServiceSet = new Set<string>(allowedServices);
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -49,6 +53,14 @@ function textField(record: Record<string, unknown>, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function phoneField(record: Record<string, unknown>) {
+  return textField(record, "phone")
+    .replace(invisibleMarks, "")
+    .replace(dashes, "-")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function hasFilledHoneypot(input: unknown) {
   const record = asRecord(input);
   return record ? textField(record, "website").length > 0 : false;
@@ -60,7 +72,7 @@ export function parseContactLead(input: unknown): ValidationResult {
 
   const name = textField(record, "name");
   const businessName = textField(record, "business_name");
-  const phone = textField(record, "phone");
+  const phone = phoneField(record);
   const email = textField(record, "email").toLowerCase();
   const service = textField(record, "service");
   const message = textField(record, "message");
@@ -69,7 +81,7 @@ export function parseContactLead(input: unknown): ValidationResult {
   const valid: Record<LeadField, boolean> = {
     name: name.length >= 2 && name.length <= 80,
     business_name: businessName.length <= 100,
-    phone: phonePattern.test(phone),
+    phone: phonePattern.test(phone) && phone.replace(/\D/g, "").length >= 7,
     email: email.length === 0 || (email.length <= 160 && emailPattern.test(email)),
     service: service.length === 0 || allowedServiceSet.has(service),
     message: message.length >= 10 && message.length <= 1500,

@@ -36,11 +36,10 @@ export default function BlogPost({
       </a>
 
       <main className="legal-page" id="post-content">
-        <Link className="legal-back" href={localePath(locale, "/blog")}>
-          {t.blog.back} <span aria-hidden="true">{forwardArrow(locale)}</span>
-        </Link>
-
         <div className="article-tools">
+          <Link className="legal-back" href={localePath(locale, "/blog")}>
+            {t.blog.back} <span aria-hidden="true">{forwardArrow(locale)}</span>
+          </Link>
           <LanguageSwitch locale={locale} path={`/blog/${post.slug}`} />
         </div>
         <Breadcrumbs locale={locale} items={[

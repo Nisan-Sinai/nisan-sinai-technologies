@@ -16,6 +16,7 @@
   --accent-dim: rgba(215, 196, 160, 0.5);
   --line-soft: rgba(166, 199, 228, 0.09);
   --elevation: 0 26px 70px rgba(0, 0, 0, 0.5);
+  --header-height: 84px;
   /* Heebo holds Hebrew letters only, so Latin text falls through to Geist. */
   --font-text: var(--font-heebo), var(--font-geist-sans), sans-serif;
   --font-mono-text: var(--font-heebo), var(--font-geist-mono), monospace;
@@ -30,12 +31,20 @@ html {
   background: var(--background);
 }
 
+/* The fixed header covers the top of the page. Section links and the keyboard's
+   focus stop below it, with room for the focus outline. */
+html:has(.site-header) {
+  scroll-padding-top: calc(var(--header-height) + 8px);
+}
+
 body {
   margin: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-text);
   -webkit-font-smoothing: antialiased;
+  /* A word that is wider than its column breaks instead of leaving the screen. */
+  overflow-wrap: break-word;
 }
 
 a {
@@ -91,7 +100,7 @@ a {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  min-height: 84px;
+  min-height: var(--header-height);
   padding: 0 4.5vw;
   border-bottom: 1px solid var(--line);
   background: rgba(5, 7, 11, 0.72);
@@ -117,8 +126,8 @@ a {
 .brand-copy {
   display: flex;
   flex-direction: column;
-  padding-right: 0.8rem;
-  border-right: 1px solid var(--line);
+  padding-inline-start: 0.8rem;
+  border-inline-start: 1px solid var(--line);
   line-height: 1.1;
 }
 
@@ -210,6 +219,10 @@ a {
   inset-inline-end: 0;
   top: calc(100% + 0.7rem);
   min-width: min(72vw, 260px);
+  /* A phone on its side is shorter than the list, so the list scrolls. */
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.5rem;
   border: 1px solid var(--line);
   border-radius: 0.9rem;
@@ -239,15 +252,35 @@ a {
   color: var(--cyan);
 }
 
+/* On a phone held sideways the links stand in two columns, so all of them show
+   without scrolling. */
+@media (max-height: 29em) and (min-width: 35em) {
+  .mobile-menu-panel nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(11rem, 1fr));
+  }
+}
+
 /* Eight links need more room across than the wide nav has below this width, so
    the switch happens here rather than at the layout breakpoint further down. */
-@media (max-width: 1250px) {
+@media (max-width: 78.125em) {
   .desktop-nav {
     display: none;
   }
 
   .mobile-menu {
     display: block;
+  }
+
+  /* The page stays still behind an open menu, and keeps the place of its scroll
+     bar so that it does not jump sideways. The rules live here so that a tablet
+     turned with the menu open, which hides the menu, can scroll again. */
+  html:has(.mobile-menu-panel) {
+    scrollbar-gutter: stable;
+  }
+
+  body:has(.mobile-menu-panel) {
+    overflow: hidden;
   }
 }
 
@@ -392,6 +425,7 @@ a {
 .hero h1 span {
   display: block;
   width: fit-content;
+  max-width: 100%;
   color: transparent;
   background: linear-gradient(92deg, var(--cyan-soft), var(--cyan) 48%, #bcaaff);
   background-clip: text;
@@ -729,9 +763,10 @@ a {
 .signal-bars i:nth-child(5) { height: 62%; }
 .signal-bars i:nth-child(6) { height: 92%; }
 
+/* On the far side from the accessibility button, which would cover it. */
 .scroll-cue {
   position: absolute;
-  right: max(5vw, 4rem);
+  inset-inline-end: max(5vw, 4rem);
   bottom: 1.8rem;
   display: flex;
   align-items: center;
@@ -793,7 +828,6 @@ a {
 .content-section {
   padding: clamp(6rem, 10vw, 10rem) max(5vw, 4rem);
   border-bottom: 1px solid var(--line);
-  scroll-margin-top: 80px;
 }
 
 .section-heading {
@@ -855,7 +889,7 @@ a {
   max-width: 1450px;
   margin: 0 auto;
   border-top: 1px solid var(--line);
-  border-right: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 
 .service-card {
@@ -866,7 +900,7 @@ a {
   padding: clamp(1.6rem, 3vw, 2.6rem);
   overflow: hidden;
   border-bottom: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.012);
   transition: background 240ms ease, transform 240ms ease;
 }
@@ -986,11 +1020,12 @@ a {
   display: flex;
   flex-direction: column;
   padding: clamp(2rem, 4vw, 4rem);
-  border-left: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 
 .project-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 1.5rem;
@@ -1033,6 +1068,7 @@ a {
   gap: 0.7rem;
   color: #c7d0da;
   font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 
 .project-copy li::before {
@@ -1221,12 +1257,12 @@ a.case-study-label:focus-visible {
 .process-grid li {
   position: relative;
   min-height: 270px;
-  padding: 0 0 0 clamp(1.5rem, 3vw, 3rem);
+  padding-inline-end: clamp(1.5rem, 3vw, 3rem);
 }
 
 .process-grid li:not(:first-child) {
-  padding-right: clamp(1.5rem, 3vw, 3rem);
-  border-right: 1px solid var(--line);
+  padding-inline-start: clamp(1.5rem, 3vw, 3rem);
+  border-inline-start: 1px solid var(--line);
 }
 
 .process-grid > li > span {
@@ -1435,7 +1471,6 @@ a.case-study-label:focus-visible {
     radial-gradient(circle at 0 100%, rgba(140, 108, 255, 0.13), transparent 32%),
     radial-gradient(circle at 90% 20%, rgba(83, 228, 255, 0.09), transparent 30%),
     var(--background);
-  scroll-margin-top: 80px;
 }
 
 .contact-copy {
@@ -1458,6 +1493,7 @@ a.case-study-label:focus-visible {
   display: flex;
   flex-direction: column;
   width: fit-content;
+  max-width: 100%;
 }
 
 /* A refined service showcase instead of a public price list. */
@@ -1634,7 +1670,7 @@ a.case-study-label:focus-visible {
   text-wrap: pretty;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 68.75em) {
   .pricing-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1653,10 +1689,10 @@ a.case-study-label:focus-visible {
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 42.5em) {
   .pricing-grid,
   .pricing-steps {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pricing-card {
@@ -1688,7 +1724,7 @@ a.case-study-label:focus-visible {
   max-width: 1450px;
   margin: 0 auto;
   border-top: 1px solid var(--line);
-  border-right: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 
 .testimonial-card {
@@ -1699,7 +1735,7 @@ a.case-study-label:focus-visible {
   margin: 0;
   padding: clamp(1.6rem, 3vw, 2.4rem);
   border-bottom: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   background: rgba(255, 255, 255, 0.012);
 }
 
@@ -1730,15 +1766,15 @@ a.case-study-label:focus-visible {
   font-size: 0.75rem;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 68.75em) {
   .testimonials-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 42.5em) {
   .testimonials-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1831,13 +1867,13 @@ a.case-study-label:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--line);
-  border-right: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
 }
 
 .post-grid > li {
   display: flex;
   border-bottom: 1px solid var(--line);
-  border-left: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 
 .post-grid .post-card {
@@ -1856,6 +1892,7 @@ a.case-study-label:focus-visible {
   display: flex;
   flex: 1;
   flex-direction: column;
+  min-width: 0;
 }
 
 /* The "read" line under each card looked like a control but was decoration, so
@@ -1872,6 +1909,7 @@ a.case-study-label:focus-visible {
 
 .post-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin: 0;
@@ -1942,15 +1980,15 @@ a.case-study-label:focus-visible {
   gap: 0.7rem;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 68.75em) {
   .post-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 42.5em) {
   .post-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .faq-item summary {
@@ -1969,6 +2007,7 @@ a.case-study-label:focus-visible {
   color: var(--cyan);
   font-family: var(--font-text);
   font-size: 1rem;
+  overflow-wrap: anywhere;
 }
 
 .contact-direct:hover strong,
@@ -1978,6 +2017,7 @@ a.case-study-label:focus-visible {
 
 .contact-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   padding: clamp(1.6rem, 4vw, 3.2rem);
   border: 1px solid var(--line);
@@ -1989,7 +2029,7 @@ a.case-study-label:focus-visible {
 
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 
@@ -2018,7 +2058,7 @@ a.case-study-label:focus-visible {
 }
 
 /* Safari on iPhone and iPad zooms the page into any field below 16px. */
-@media (max-width: 680px), (pointer: coarse) {
+@media (max-width: 42.5em), (pointer: coarse) {
   .contact-form input,
   .contact-form select,
   .contact-form textarea {
@@ -2050,6 +2090,14 @@ a.case-study-label:focus-visible {
   box-shadow: 0 0 0 3px rgba(83, 228, 255, 0.08);
 }
 
+/* A checkbox has no border to color, and Safari draws neither of the two on a
+   list, so for the keyboard these get the outline of every other control. */
+.contact-form select:focus-visible,
+.consent-field input:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
 .contact-form select option {
   background: #111822;
   color: var(--foreground);
@@ -2057,6 +2105,7 @@ a.case-study-label:focus-visible {
 
 .form-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 0.4rem;
 }
@@ -2105,7 +2154,6 @@ a.case-study-label:focus-visible {
 
 .submit-button {
   width: 100%;
-  border: 0;
   cursor: pointer;
 }
 
@@ -2162,21 +2210,22 @@ a.case-study-label:focus-visible {
   font-size: 0.75rem;
 }
 
+/* The inner pages read in one column of 850px. The page itself keeps it, so the
+   links above and below the text share the edges of the text. */
 .legal-page {
   min-height: 70svh;
-  padding: clamp(2rem, 6vw, 5rem) 1.2rem clamp(5rem, 10vw, 9rem);
+  padding-block: clamp(2rem, 6vw, 5rem) clamp(5rem, 10vw, 9rem);
+  padding-inline: max(1.2rem, calc(50% - 425px));
   background:
     radial-gradient(circle at 80% 8%, rgba(83, 228, 255, 0.09), transparent 28%),
     var(--background);
 }
 
 .legal-back {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  width: fit-content;
-  max-width: 850px;
-  margin: 0 auto 5rem;
+  min-height: 44px;
   color: var(--muted);
   font-size: 0.76rem;
 }
@@ -2186,21 +2235,23 @@ a.case-study-label:focus-visible {
   color: var(--cyan);
 }
 
-.legal-page article {
-  max-width: 850px;
-  margin: 0 auto;
-}
-
 .legal-page h1 {
   margin: 1rem 0 0;
   font-size: clamp(3rem, 7vw, 6rem);
+  line-height: 1.1;
   letter-spacing: -0.055em;
+  text-wrap: balance;
 }
 
 .legal-updated {
   margin: 1rem 0 4rem;
   color: var(--muted);
   font-size: 0.75rem;
+}
+
+/* A guide follows the date with a line about its author. */
+.legal-updated.post-meta {
+  margin-block: 1.5rem 0;
 }
 
 .legal-intro {
@@ -2212,9 +2263,23 @@ a.case-study-label:focus-visible {
   text-wrap: pretty;
 }
 
+.legal-intro ~ p {
+  margin: 1.2rem 0 0;
+  color: var(--muted);
+  line-height: 1.9;
+}
+
+.legal-intro + .button {
+  margin-block-start: 1.8rem;
+}
+
 .legal-page section {
   padding: 2rem 0;
   border-top: 1px solid var(--line);
+}
+
+.legal-page section:first-of-type {
+  margin-block-start: 2.5rem;
 }
 
 /* Rights and adjustments are enumerated claims; the list has to read as a
@@ -2261,7 +2326,21 @@ a.case-study-label:focus-visible {
 .legal-page section a {
   direction: ltr;
   display: inline-block;
+}
+
+.legal-page section a,
+.legal-intro ~ p a,
+.article-related a {
   color: var(--cyan);
+  overflow-wrap: anywhere;
+}
+
+/* A link inside a sentence is told apart by more than its colour. */
+.legal-page section p a,
+.legal-intro ~ p a,
+.article-byline a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .not-found-message {
@@ -2277,10 +2356,6 @@ a.case-study-label:focus-visible {
   margin: 1.2rem 0 0;
   color: var(--muted);
   line-height: 1.9;
-}
-
-.future-anchor {
-  scroll-margin-top: 90px;
 }
 
 @keyframes pulse {
@@ -2431,13 +2506,13 @@ h2 {
   }
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 68.75em) {
   .site-header {
     grid-template-columns: 1fr auto;
   }
 
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding-top: 150px;
   }
 
@@ -2450,7 +2525,7 @@ h2 {
   }
 
   .section-heading {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
 
@@ -2476,10 +2551,13 @@ h2 {
 
   .about-section,
   .contact-section {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  /* In one column the text comes before the drawing, so the link to this
+     section arrives at its title. */
   .about-copy {
+    order: -1;
     max-width: 900px;
   }
 
@@ -2488,9 +2566,12 @@ h2 {
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 42.5em) {
+  :root {
+    --header-height: 72px;
+  }
+
   .site-header {
-    min-height: 72px;
     padding: 0 1.15rem;
   }
 
@@ -2512,9 +2593,9 @@ h2 {
   }
 
   .hero-copy {
-    width: calc(100vw - 2.3rem);
+    width: 100%;
     min-width: 0;
-    max-width: calc(100vw - 2.3rem);
+    max-width: 100%;
   }
 
   .hero h1 {
@@ -2524,7 +2605,7 @@ h2 {
 
   .hero-actions {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero-actions .button {
@@ -2540,7 +2621,7 @@ h2 {
 
   .hero-proof div {
     min-width: 0;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 0.3rem;
   }
@@ -2595,7 +2676,7 @@ h2 {
   }
 
   .services-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .service-card {
@@ -2604,7 +2685,7 @@ h2 {
   }
 
   .project-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
     border-radius: 1rem;
   }
@@ -2612,7 +2693,7 @@ h2 {
   .project-copy {
     padding: 1.6rem;
     border-bottom: 1px solid var(--line);
-    border-left: 0;
+    border-inline-end: 0;
   }
 
   .project-copy h3 {
@@ -2630,14 +2711,12 @@ h2 {
   }
 
   .process-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .process-grid::before {
-    top: 0;
-    right: 1rem;
-    bottom: 0;
-    left: auto;
+    inset-block: 0;
+    inset-inline: 1rem auto;
     width: 1px;
     height: auto;
   }
@@ -2645,14 +2724,15 @@ h2 {
   .process-grid li,
   .process-grid li:not(:first-child) {
     min-height: 0;
-    padding: 0 3.2rem 3.5rem 0;
-    border-right: 0;
+    padding-block: 0 3.5rem;
+    padding-inline: 3.2rem 0;
+    border-inline-start: 0;
   }
 
   .process-grid li > i {
     position: absolute;
     top: 0;
-    right: 0.65rem;
+    inset-inline-start: 0.65rem;
     margin: 0;
   }
 
@@ -2675,7 +2755,7 @@ h2 {
   }
 
   .about-values > div {
-    grid-template-columns: 32px 1fr;
+    grid-template-columns: 32px minmax(0, 1fr);
   }
 
   .about-values small {
@@ -2683,11 +2763,11 @@ h2 {
   }
 
   .contact-section {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .form-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .contact-form {
@@ -2695,7 +2775,7 @@ h2 {
   }
 
   .site-footer {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: start;
     gap: 1.35rem;
     padding: 3rem 1.15rem;
@@ -2891,7 +2971,7 @@ h2 {
   color: #ffaaaa;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 42.5em) {
   /* The four satellite cards sit outside the core instead of touching its ring. */
   .system-visual {
     margin: 1rem auto 1.75rem;
@@ -2940,7 +3020,7 @@ h2 {
 /* ─────────────────────────────────────────────────────
    Was mobile-core.css. Kept in cascade order: these rules override what is above.
    ───────────────────────────────────────────────────── */
-@media (max-width: 680px) {
+@media (max-width: 42.5em) {
 
   /* Keep the four satellite cards visually outside the business core.
      The desktop percentages place the upper-left card too close to the core
@@ -2957,13 +3037,13 @@ h2 {
 }
 
 /* Beside the core there is room for one word, so the chart keeps "LIVE". */
-@media (max-width: 480px) {
+@media (max-width: 30em) {
   .signal-card-head span {
     display: none;
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 23.75em) {
   .system-core {
     width: 8.5rem;
   }
@@ -2987,7 +3067,7 @@ h2 {
 }
 
 /* The logo and the three header buttons need 351px side by side. */
-@media (max-width: 359px) {
+@media (max-width: 22.4375em) {
   .site-header {
     padding: 0 0.85rem;
   }
@@ -2997,6 +3077,27 @@ h2 {
   }
 
   .header-cta span {
+    display: none;
+  }
+}
+
+/* Only text enlarged in the browser on a phone gets here. The row keeps its
+   buttons at one size, or the last of them would leave the screen. */
+@media (max-width: 18em) {
+  .language-switch,
+  .header-cta,
+  .mobile-menu-button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 16px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .menu-label {
     display: none;
   }
 }
@@ -3058,7 +3159,32 @@ h2 {
   font-weight: 700;
 }
 
-@media (max-width: 680px) {
+/* Until the brand, the line about the work and all the links fit side by side,
+   the line sits under the brand and not in a column one word wide. */
+@media (min-width: 42.5625em) and (max-width: 110em) {
+  .site-footer {
+    grid-template-columns: fit-content(18rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    row-gap: 0.9rem;
+  }
+
+  .site-footer p {
+    place-self: start;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .site-footer > nav {
+    grid-area: 1 / 2 / span 2;
+    column-gap: 0.35rem;
+  }
+
+  .site-footer > small {
+    margin-top: 1.1rem;
+  }
+}
+
+@media (max-width: 42.5em) {
   .site-footer p {
     width: 100%;
     margin: 0;
@@ -3093,7 +3219,7 @@ h2 {
 /* ───────────────────────────────────────────
    Was mobile-services-strip.css. Kept in cascade order: these rules override what is above.
    ─────────────────────────────────────────── */
-@media (max-width: 680px) {
+@media (max-width: 42.5em) {
   /* This strip used to be frozen and stripped down on phones — no lead line, no
      duplicate group, no animation — while the tech strip below it kept moving.
      The two now behave the same way. The section clips its own overflow, which
@@ -3125,7 +3251,7 @@ h2 {
 .analytics-consent { position: fixed; inset-inline: 16px; bottom: 16px; z-index: 80; max-width: 680px; margin-inline: auto; padding: 20px; border: 1px solid #8796ab; border-radius: 12px; color: #f4f7fb; background: #142033; box-shadow: 0 8px 32px #0005; text-align: start; max-height: 75vh; overflow: auto; }
 /* Below this width the window would reach the accessibility button in the corner
    and cover part of a choice, so it opens above the button (3.35rem tall). */
-@media (max-width: 860px) {
+@media (max-width: 53.75em) {
   .analytics-consent { bottom: calc(max(0.85rem, env(safe-area-inset-bottom)) + 3.35rem + 0.65rem); padding: 16px; }
 }
 .analytics-consent h2 { font-size: 19px; color: #fff; margin: 0 0 8px; }
@@ -3136,13 +3262,15 @@ h2 {
 .analytics-privacy button:focus-visible, .analytics-consent a:focus-visible { outline: 3px solid #4dc6ff; outline-offset: 3px; }
 
 /* Server-rendered article navigation; logical properties preserve RTL/LTR. */
-.article-tools { display: flex; justify-content: flex-end; margin-block: 1rem; }
+.article-tools { display: flex; align-items: center; gap: 1rem; margin-block-end: 1rem; }
+.article-tools .language-switch { margin-inline-start: auto; }
 .breadcrumbs { margin-block: 1rem 2rem; font-size: .875rem; }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .5rem 1rem; list-style: none; padding: 0; }
 .breadcrumbs li { min-width: 0; overflow-wrap: anywhere; }
 .breadcrumbs li + li::before { content: "/"; margin-inline-end: 1rem; opacity: .6; }
 .article-byline { margin-block: 1rem; }
 .article-related { margin-block-start: 3rem; padding-block-start: 1.5rem; border-block-start: 1px solid var(--line, #303944); }
+.article-related p { margin-block: 1.4rem; }
 
 .service-card .service-detail-link {
   display: inline-flex;
@@ -3150,6 +3278,7 @@ h2 {
   gap: 0.5rem;
   min-block-size: 44px;
   margin-block-start: 0.75rem;
+  overflow-wrap: anywhere;
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

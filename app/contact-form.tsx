@@ -40,7 +40,11 @@ export default function ContactForm({
     setInvalidFields(fields);
     setStatus("invalid");
     const first = form.elements.namedItem(fields[0]);
-    if (first instanceof HTMLElement) first.focus();
+    if (first instanceof HTMLElement) {
+      // On its own, Safari scrolls the field to a place under the fixed header.
+      first.focus({ preventScroll: true });
+      first.scrollIntoView({ block: "center" });
+    }
   }
 
   function handleChange(event: FormEvent<HTMLFormElement>) {
@@ -99,14 +103,25 @@ export default function ContactForm({
     trackPublicConversion(analytics);
   }
 
+  // Without script the browser sends the form by itself. "post" keeps the
+  // visitor's details out of the page address and the server's log.
   return (
     <form
       className="contact-form"
+      method="post"
       onSubmit={handleSubmit}
       onChange={handleChange}
       noValidate
       aria-busy={status === "submitting"}
     >
+      <noscript>
+        <p className="form-message form-message-error">
+          {copy.noScript}
+          <a href={`tel:${contact.phoneHref}`}>{contact.phoneDisplay}</a>
+          {copy.errorAfter}
+        </p>
+      </noscript>
+
       <div className="form-row">
         <Field name="name" error={errorFor("name")}>
           <label>
@@ -132,7 +147,7 @@ export default function ContactForm({
         <Field name="email" error={errorFor("email")}>
           <label>
             <span>{copy.email}</span>
-            <input name="email" {...errorProps("email")} type="email" autoComplete="email" maxLength={160} placeholder={copy.emailPlaceholder} />
+            <input name="email" {...errorProps("email")} type="email" dir="ltr" autoComplete="email" maxLength={160} placeholder={copy.emailPlaceholder} />
           </label>
         </Field>
       </div>
