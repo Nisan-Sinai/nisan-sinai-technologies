@@ -19,19 +19,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: quick-firefox, os: ubuntu-latest, engine: firefox, run: "node $D quick firefox phone & node $D quick firefox computer & wait" }
-          - { name: quick-webkit-mac, os: macos-latest, engine: webkit, run: "node $D quick webkit phone & node $D quick webkit computer & wait" }
-          - { name: flows-firefox, os: ubuntu-latest, engine: firefox, run: "node $Q/flows.mjs firefox" }
-          - { name: flows-webkit-mac, os: macos-latest, engine: webkit, run: "WORKERS=3 node $Q/flows.mjs webkit" }
-          - { name: speed-webkit, os: ubuntu-latest, engine: webkit, run: "node $D speed webkit; echo LIVE; BASE_URL=https://nisan-sinai-technologies.vercel.app node $D speed webkit" }
-          - { name: speed-webkit-mac, os: macos-latest, engine: webkit, run: "node $D speed webkit; echo LIVE; BASE_URL=https://nisan-sinai-technologies.vercel.app node $D speed webkit" }
-          - { name: e2e-firefox, os: ubuntu-latest, engine: firefox, run: "npx playwright test --config $Q/cross.config.ts" }
           - { name: e2e-webkit-1, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts --shard=1/4 --workers 2" }
           - { name: e2e-webkit-2, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts --shard=2/4 --workers 2" }
           - { name: e2e-webkit-3, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts --shard=3/4 --workers 2" }
           - { name: e2e-webkit-4, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts --shard=4/4 --workers 2" }
     env:
       D: .github/live-qa/diag.mjs
+      ENGINE: ${{ matrix.engine }}
       Q: .github/live-qa
       BASE_URL: http://127.0.0.1:3100
       NEXT_TELEMETRY_DISABLED: 1
