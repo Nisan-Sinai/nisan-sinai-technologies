@@ -89,25 +89,25 @@ test("a menu link leads from a guide to the home page, and 'back' to the same li
   await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(from, -1);
 });
 
-test("'back' from a guide returns to the home page after a link of its menu", async ({ page }) => {
-  for (const { home, prefix } of LANGUAGES) {
+for (const { home, prefix } of LANGUAGES) {
+  test(`'back' from a guide returns to ${home} after a link of its menu`, async ({ page }) => {
     await page.goto(home);
     await followMenu(page, "#services");
     const section = await restingPlace(page);
     const card = page.locator(`#blog a[href^="${prefix}/blog/"]`).first();
-    await card.scrollIntoViewIfNeeded();
+    await card.evaluate((link) => link.scrollIntoView({ block: "center", behavior: "instant" }));
     const from = await restingPlace(page);
     expect(from).toBeGreaterThan(section + 1000);
 
     await card.click();
     await expect(page.locator("#post-content")).toBeVisible();
     await page.goBack();
-    await expect(page.locator("#post-content"), home).toHaveCount(0);
-    await expect(page.locator("#blog"), home).toBeInViewport();
+    await expect(page.locator("#post-content")).toHaveCount(0);
+    await expect(page.locator("#blog")).toBeInViewport();
     // To the line itself, not to the section in the address.
-    await expect.poll(() => page.evaluate(() => scrollY), home).toBeCloseTo(from, -1);
-  }
-});
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(from, -1);
+  });
+}
 
 test("on the blog page its own menu link leads to the top", async ({ page }) => {
   await page.goto("/blog");
