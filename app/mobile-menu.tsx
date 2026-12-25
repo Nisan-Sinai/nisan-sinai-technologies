@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import NavLink from "./nav-link";
 
-export type MenuItem = { href: string; label: string };
+/** `current` marks the page the visitor is on, or the part of the site it is in. */
+export type MenuItem = { href: string; label: string; current?: "page" | "true" };
 
 /**
  * The narrow-screen navigation. The desktop nav carries eight destinations now,
@@ -101,13 +103,14 @@ export default function MobileMenu({
         <div className="mobile-menu-panel" id={panelId} ref={panelRef}>
           <nav aria-label={navAria}>
             {items.map((item) => (
-              <a
+              <NavLink
+                aria-current={item.current}
                 href={item.href}
                 key={item.href}
                 onClick={() => setOpen(false)}
               >
                 {item.label}
-              </a>
+              </NavLink>
             ))}
           </nav>
         </div>

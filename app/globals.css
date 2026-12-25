@@ -109,6 +109,26 @@ a {
   backdrop-filter: blur(20px);
 }
 
+/* What is fixed on the screen is printed over the text of every page. On paper
+   the header stands at the top of the first one. */
+@media print {
+  .site-header {
+    position: absolute;
+  }
+
+  .skip-link {
+    display: none;
+  }
+}
+
+/* A phone held sideways is short, so on a page of reading the header goes up
+   with the page and leaves the room to the text. */
+@media (max-height: 29em) {
+  .site-header:has(+ .legal-page) {
+    position: absolute;
+  }
+}
+
 .brand {
   justify-self: start;
   display: inline-flex;
@@ -296,6 +316,14 @@ a {
 .header-cta:hover,
 .header-cta:focus-visible {
   color: var(--cyan);
+}
+
+/* The page the visitor is on, or the part of the site it is in. */
+.desktop-nav [aria-current],
+.mobile-menu-panel [aria-current] {
+  color: var(--foreground);
+  text-decoration: underline 2px var(--cyan);
+  text-underline-offset: 0.5em;
 }
 
 .header-actions {
@@ -2221,6 +2249,11 @@ a.case-study-label:focus-visible {
   background:
     radial-gradient(circle at 80% 8%, rgba(83, 228, 255, 0.09), transparent 28%),
     var(--background);
+}
+
+/* The header is fixed, so the text starts below its height. */
+.site-header + .legal-page {
+  padding-block-start: calc(var(--header-height) + clamp(1rem, 3vw, 2.5rem));
 }
 
 .legal-back {

@@ -1,12 +1,10 @@
 import Link from "next/link";
-import Brand from "./brand";
 import ContactForm from "./contact-form";
 import ExternalLink from "./external-link";
-import LanguageSwitch from "./language-switch";
 import LatinText from "./latin-text";
 import MarqueeStrip from "./marquee-strip";
-import MobileMenu, { type MenuItem } from "./mobile-menu";
 import SiteFooter from "./site-footer";
+import SiteHeader from "./site-header";
 import StructuredData from "./structured-data";
 import { analyticsConfig } from "@/lib/analytics-config";
 import { serviceForCard, servicePath, services } from "@/lib/services";
@@ -51,22 +49,6 @@ export default function SitePage({ locale }: { locale: Locale }) {
   // the English version of the work rather than a Hebrew screenshot of it.
   const shotSuffix = locale === "en" ? "-en" : "";
 
-  // One list, rendered twice: the wide nav and the menu behind the button must
-  // not be able to drift apart. The testimonials entry appears only once there
-  // is a testimonials section for it to point at.
-  const navItems: MenuItem[] = [
-    { href: "#services", label: t.nav.services },
-    { href: "#projects", label: t.nav.projects },
-    ...(t.testimonials.items.length > 0
-      ? [{ href: "#testimonials", label: t.nav.testimonials }]
-      : []),
-    { href: "#process", label: t.nav.process },
-    { href: "#pricing", label: t.nav.pricing },
-    { href: "#faq", label: t.nav.faq },
-    ...(posts.length > 0 ? [{ href: "#blog", label: t.nav.blog }] : []),
-    { href: "#about", label: t.nav.about },
-  ];
-
   return (
     <main>
       <StructuredData locale={locale} />
@@ -74,32 +56,7 @@ export default function SitePage({ locale }: { locale: Locale }) {
         {t.skipLink}
       </a>
 
-      <header className="site-header">
-        <a className="brand" href="#top" title={t.brand.homeAria}>
-          <Brand locale={locale} />
-        </a>
-
-        <nav className="desktop-nav" aria-label={t.nav.aria}>
-          {navItems.map((item) => (
-            <a href={item.href} key={item.href}>
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="header-actions">
-          <LanguageSwitch locale={locale} />
-          <a className="header-cta" href="#contact">
-            {t.nav.cta} <span aria-hidden="true">{arrow}</span>
-          </a>
-          <MobileMenu
-            ariaLabel={t.nav.menuAria}
-            items={navItems}
-            label={t.nav.menu}
-            navAria={t.nav.aria}
-          />
-        </div>
-      </header>
+      <SiteHeader locale={locale} />
 
       <section className="hero" id="top">
         <div className="hero-glow hero-glow-one" aria-hidden="true" />

@@ -1,11 +1,11 @@
-import LanguageSwitch from "./language-switch";
 import Breadcrumbs from "./breadcrumbs";
 import Link from "next/link";
 import LatinText from "./latin-text";
 import SiteFooter from "./site-footer";
+import SiteHeader from "./site-header";
 import { getContent } from "@/lib/content";
 import { formatPostDate, getPosts } from "@/lib/blog";
-import { forwardArrow, localePath, type Locale } from "@/lib/i18n";
+import { localePath, type Locale } from "@/lib/i18n";
 
 const BLOG_CONTEXT: Record<Locale, readonly string[]> = {
   he: [
@@ -18,11 +18,10 @@ const BLOG_CONTEXT: Record<Locale, readonly string[]> = {
   ],
 };
 
-/** The list of posts. Same page furniture as the policy pages. */
+/** The list of posts. */
 export default function BlogIndex({ locale }: { locale: Locale }) {
   const t = getContent(locale);
   const posts = getPosts(locale);
-  const arrow = forwardArrow(locale);
 
   return (
     <>
@@ -30,13 +29,9 @@ export default function BlogIndex({ locale }: { locale: Locale }) {
         {t.skipLink}
       </a>
 
+      <SiteHeader locale={locale} path="/blog" />
+
       <main className="legal-page" id="blog-content">
-        <div className="article-tools">
-          <Link className="legal-back" href={localePath(locale, "/")}>
-            {t.privacy.back} <span aria-hidden="true">{arrow}</span>
-          </Link>
-          <LanguageSwitch locale={locale} path="/blog" />
-        </div>
         <Breadcrumbs locale={locale} items={[
           { name: `${t.brand.name} ${t.brand.suffix}`, path: localePath(locale, "/") },
           { name: t.blog.kicker, path: localePath(locale, "/blog") },
