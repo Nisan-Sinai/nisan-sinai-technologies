@@ -215,7 +215,9 @@
 :global(html[data-a11y-reduce-motion="true"]) *::after {
   animation-duration: 0.001ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 0.001ms !important;
+  /* Not a very short time: with one, a change of the text size starts a
+     transition for every element, and Safari stands still for seconds. */
+  transition: none !important;
 }
 
 @media (max-width: 30em) {

@@ -1,14 +1,22 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
+import { usePathname } from "next/navigation";
 
 /**
- * Links inside a page glide to their section. The browser applies the same
- * glide when "back" returns a visitor to where they were: Chrome rolls the page
- * down from its top, and Firefox stops on the way. This turns the glide off
- * for a moment on back and forward, so the visitor is back in place at once.
+ * "Back" returns a visitor to where they were on the page, at once.
+ *
+ * Links inside a page glide to their section, and Chrome applies the same glide
+ * when it returns: it rolls the page down from its top. The glide is off for a
+ * moment on back and forward.
+ *
+ * Firefox scrolls right after the router has drawn the page, by the height of
+ * the page before it, and stops at the end of the shorter one. Measuring the
+ * page as soon as it is drawn gives Firefox the right height.
  */
 export function InstantReturn() {
+  const pathname = usePathname();
+
   useEffect(() => {
     const root = document.documentElement;
     let timer: number | undefined;
@@ -21,13 +29,18 @@ export function InstantReturn() {
       timer = window.setTimeout(() => root.style.removeProperty("scroll-behavior"), 1000);
     };
 
-    window.addEventListener("popstate", onPopState);
+    // On the way in, so that it comes before the router draws the page.
+    window.addEventListener("popstate", onPopState, true);
     return () => {
-      window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("popstate", onPopState, true);
       window.clearTimeout(timer);
       root.style.removeProperty("scroll-behavior");
     };
   }, []);
+
+  useLayoutEffect(() => {
+    document.documentElement.getBoundingClientRect();
+  }, [pathname]);
 
   return null;
 }
