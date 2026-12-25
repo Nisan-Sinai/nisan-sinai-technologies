@@ -1,0 +1,48 @@
+name: Branch QA in Safari and Firefox
+
+# Temporary. It builds this branch with made-up database values and tests it on
+# the runner itself, so nothing reaches the live site or the database.
+on:
+  push:
+    branches: [claude/project-thread-o866rb]
+    paths: [.github/workflows/live-qa.yml, .github/live-qa/**]
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: pages-webkit-phones, engine: webkit, run: node .github/live-qa/pages.mjs webkit 320,390 }
+          - { name: pages-webkit-large, engine: webkit, run: "node .github/live-qa/pages.mjs webkit 667x375,820,1366" }
+          - { name: pages-firefox, engine: firefox, run: "node .github/live-qa/pages.mjs firefox 390,1024,1366,1920" }
+          - { name: flows-webkit, engine: webkit, run: node .github/live-qa/flows.mjs webkit }
+          - { name: flows-firefox, engine: firefox, run: node .github/live-qa/flows.mjs firefox }
+          - { name: e2e-webkit, engine: webkit, run: npx playwright test --config .github/live-qa/cross.config.ts }
+          - { name: e2e-firefox, engine: firefox, run: npx playwright test --config .github/live-qa/cross.config.ts }
+    env:
+      ENGINE: ${{ matrix.engine }}
+      BASE_URL: http://127.0.0.1:3100
+      OUT_DIR: ${{ github.workspace }}/../qa-out
+      NEXT_TELEMETRY_DISABLED: 1
+      SUPABASE_URL: https://qa-only.supabase.co
+      SUPABASE_PUBLISHABLE_KEY: sb_publishable_qa_only_not_a_real_key
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run build:vercel
+      - run: |
+          npm run start:vercel -- -p 3100 -H 127.0.0.1 > ../server.log 2>&1 &
+          for i in $(seq 40); do curl -sf -o /dev/null http://127.0.0.1:3100/ && break; sleep 0.5; done
+          ${{ matrix.run }}
