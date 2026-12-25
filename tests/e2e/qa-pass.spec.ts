@@ -247,6 +247,32 @@ test("Windows high contrast shows the edge of the send button", async ({ page })
   await expect(page.locator(".submit-button")).toHaveCSS("border-top-width", "1px");
 });
 
+test.describe("before the visitor answers the consent strip", () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test("nothing that the keyboard reaches hides under it", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    for (const path of ["/", "/blog/website-cost-israel"]) {
+      await page.goto(path);
+      await expect(page.locator(".analytics-consent")).toBeVisible();
+      const hidden = await page.evaluate(() => {
+        const strip = document.querySelector(".analytics-consent")!;
+        const cover = strip.getBoundingClientRect();
+        return [...document.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, summary")]
+          .filter((element) => {
+            if (strip.contains(element)) return false;
+            element.focus();
+            const box = element.getBoundingClientRect();
+            return document.activeElement === element
+              && box.top >= cover.top && box.bottom <= cover.bottom && box.left >= cover.left && box.right <= cover.right;
+          })
+          .map((element) => element.outerHTML.slice(0, 80));
+      });
+      expect(hidden, path).toEqual([]);
+    }
+  });
+});
+
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false, storageState: { cookies: [], origins: [] } });
 
