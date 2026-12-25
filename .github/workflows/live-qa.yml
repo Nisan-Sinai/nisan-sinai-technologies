@@ -13,23 +13,19 @@ permissions:
 jobs:
   qa:
     name: ${{ matrix.name }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: pages-webkit-phones, engine: webkit, run: node .github/live-qa/pages.mjs webkit 320,390 }
-          - { name: pages-webkit-large, engine: webkit, run: "node .github/live-qa/pages.mjs webkit 667x375,820,1366" }
-          - { name: pages-firefox, engine: firefox, run: "node .github/live-qa/pages.mjs firefox 390,1024,1366,1920" }
-          - { name: flows-webkit, engine: webkit, run: node .github/live-qa/flows.mjs webkit }
-          - { name: flows-firefox, engine: firefox, run: node .github/live-qa/flows.mjs firefox }
-          - { name: e2e-webkit, engine: webkit, run: npx playwright test --config .github/live-qa/cross.config.ts }
-          - { name: e2e-firefox, engine: firefox, run: npx playwright test --config .github/live-qa/cross.config.ts }
+          - { name: form-webkit, os: ubuntu-latest, engine: webkit, run: "node $D form webkit phone & node $D form webkit computer & node $D keys webkit & wait" }
+          - { name: form-webkit-mac, os: macos-latest, engine: webkit, run: "node $D form webkit phone & node $D form webkit computer & node $D keys webkit & wait" }
+          - { name: back-firefox, os: ubuntu-latest, engine: firefox, run: "node $D back firefox phone & node $D back firefox computer & wait" }
+          - { name: back-webkit-mac, os: macos-latest, engine: webkit, run: "node $D back webkit phone & node $D back webkit computer & wait" }
     env:
-      ENGINE: ${{ matrix.engine }}
+      D: .github/live-qa/diag.mjs
       BASE_URL: http://127.0.0.1:3100
-      OUT_DIR: ${{ github.workspace }}/../qa-out
       NEXT_TELEMETRY_DISABLED: 1
       SUPABASE_URL: https://qa-only.supabase.co
       SUPABASE_PUBLISHABLE_KEY: sb_publishable_qa_only_not_a_real_key
@@ -44,5 +40,8 @@ jobs:
       - run: npm run build:vercel
       - run: |
           npm run start:vercel -- -p 3100 -H 127.0.0.1 > ../server.log 2>&1 &
-          for i in $(seq 40); do curl -sf -o /dev/null http://127.0.0.1:3100/ && break; sleep 0.5; done
-          ${{ matrix.run }}
+          server=$!
+          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:3100/ && break; sleep 0.5; done
+          run() { ${{ matrix.run }}; }
+          ( run ) 2>&1 | cat
+          kill $server || true

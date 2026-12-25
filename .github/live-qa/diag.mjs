@@ -1,0 +1,120 @@
+// Temporary: looks into three differences between the browser engines, with several possible answers side by side.
+import { createRequire } from "node:module";
+const playwright = createRequire(import.meta.url)("playwright");
+const [part, engine, only] = process.argv.slice(2);
+const BASE = process.env.BASE_URL ?? "http://127.0.0.1:3100";
+const browser = await playwright[engine].launch();
+const touch = { hasTouch: true, ...(engine === "firefox" ? {} : { isMobile: true }) };
+const PHONE = { viewport: { width: 390, height: 760 }, ...touch };
+const DESKTOP = { viewport: { width: 1366, height: 768 } };
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function open(options, path) {
+  const context = await browser.newContext({ locale: "he-IL", ...options });
+  await context.addInitScript(() => localStorage.setItem("public-analytics-consent-v1", "denied"));
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  await page.goto(BASE + path);
+  await page.waitForTimeout(700);
+  return { context, page };
+}
+/** Notes the scroll position whenever it changes. */
+const watch = (page) => page.evaluate(() => {
+  const start = performance.now();
+  window.__log = [];
+  let last = null;
+  (function tick() {
+    if (scrollY !== last) { window.__log.push([Math.round(performance.now() - start), Math.round(scrollY)]); last = scrollY; }
+    if (performance.now() - start < 1900) requestAnimationFrame(tick);
+  })();
+});
+const short = (log) => log.length > 14 ? [...log.slice(0, 5), "…", ...log.slice(-5)] : log;
+
+if (part === "form") {
+  const variants = {
+    "A now": () => {},
+    "B instant, before the errors are drawn": () => { const real = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { real.call(this, { block: "center", behavior: "instant" }); }; },
+    "C smooth, after the errors are drawn": () => { const real = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { setTimeout(() => real.call(this, { block: "center" }), 60); }; },
+    "D instant, after the errors are drawn": () => { const real = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { setTimeout(() => real.call(this, { block: "center", behavior: "instant" }), 60); }; },
+    "E focus and scroll both after": () => { const real = Element.prototype.scrollIntoView; const focus = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function (options) { setTimeout(() => focus.call(this, options), 60); }; Element.prototype.scrollIntoView = function () { setTimeout(() => real.call(this, { block: "center" }), 70); }; },
+    "F blur the button first, smooth": () => { const real = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function () { requestAnimationFrame(() => requestAnimationFrame(() => real.call(this, { block: "center", behavior: "smooth" }))); }; },
+  };
+  for (const [size, options] of [["phone", PHONE], ["computer", DESKTOP]].filter(([size]) => !only || size === only)) for (const path of ["/", "/en"]) for (const [name, patch] of Object.entries(variants)) {
+    const { context, page } = await open(options, path);
+    await page.evaluate(patch);
+    const button = page.locator(".submit-button");
+    await button.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(900);
+    await watch(page);
+    await button.click();
+    await page.waitForTimeout(2000);
+    const end = await page.evaluate(() => { const box = document.querySelector("[name=name]").getBoundingClientRect(); return { top: Math.round(box.top), bottom: Math.round(box.bottom), header: Math.round(document.querySelector(".site-header").getBoundingClientRect().bottom), screen: innerHeight, focus: document.activeElement.name }; });
+    const good = end.top >= end.header && end.bottom <= end.screen;
+    console.log(good ? "good" : "BAD ", engine, size, path, name, JSON.stringify(end), JSON.stringify(short(await page.evaluate(() => window.__log))));
+    await context.close();
+  }
+}
+
+if (part === "back") {
+  // Each runs in the page after the site's own code, so its listener comes after the router's.
+  const variants = {
+    "A now": () => {},
+    "B lay out the page before the browser scrolls": () => addEventListener("popstate", () => { void document.documentElement.scrollHeight; }),
+    "C scroll in the event": () => addEventListener("popstate", () => scrollTo({ top: window.__from, behavior: "instant" })),
+    "D scroll on the next frame": () => addEventListener("popstate", () => requestAnimationFrame(() => scrollTo({ top: window.__from, behavior: "instant" }))),
+    "E no anchoring": () => { document.documentElement.style.overflowAnchor = "none"; },
+    "F lay out + no anchoring": () => { document.documentElement.style.overflowAnchor = "none"; addEventListener("popstate", () => { void document.documentElement.scrollHeight; }); },
+  };
+  const journeys = [["/", ".post-card a", "**/blog/*"], ["/blog", ".post-card a >> nth=2", "**/blog/*"], ["/en", ".service-detail-link", "**/services/*"]];
+  for (const [size, options] of [["phone", PHONE], ["computer", DESKTOP]].filter(([size]) => !only || size === only)) for (const [path, link, to] of journeys) for (const [name, patch] of Object.entries(variants)) {
+    const { context, page } = await open(options, path);
+    try {
+      await page.evaluate(patch);
+      const target = page.locator(link).first();
+      await target.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(900);
+      const from = await page.evaluate(() => (window.__from = scrollY));
+      await target.click();
+      await page.waitForURL(to);
+      await page.waitForTimeout(500);
+      const left = await page.evaluate(() => {
+        window.__notes = [];
+        addEventListener("popstate", () => {
+          const note = (when) => window.__notes.push([when, Math.round(scrollY), document.documentElement.scrollHeight, Boolean(document.querySelector(".hero, .post-card"))]);
+          note("event");
+          queueMicrotask(() => note("microtask"));
+          setTimeout(() => note("timeout"), 0);
+          requestAnimationFrame(() => { note("frame 1"); requestAnimationFrame(() => note("frame 2")); });
+        });
+        return { height: document.documentElement.scrollHeight, y: scrollY };
+      });
+      await watch(page);
+      await page.goBack();
+      await page.waitForTimeout(1500);
+      const back = await page.evaluate(() => ({ y: Math.round(scrollY), height: document.documentElement.scrollHeight, log: window.__log, notes: window.__notes }));
+      console.log(Math.abs(back.y - from) < 40 ? "good" : "BAD ", engine, size, path, link.slice(0, 26), name, JSON.stringify({ from: Math.round(from), back: back.y, homeHeight: back.height, otherPage: left.height }), JSON.stringify(short(back.log)), name.startsWith("A") || name.startsWith("B") ? JSON.stringify(back.notes) : "");
+    } catch (error) { console.log("ERROR", size, path, link, name, error.message.slice(0, 200)); }
+    await context.close();
+  }
+}
+
+if (part === "keys") {
+  for (const path of ["/", "/en"]) for (const [name, css] of [["now", ""], ["margin on the fields", ".contact-form :is(input,select,textarea){scroll-margin-block:7rem 3rem}"], ["without smooth scrolling", "html{scroll-behavior:auto!important}"]]) {
+    const { context, page } = await open(DESKTOP, path);
+    if (css) await page.addStyleTag({ content: css });
+    const link = page.locator(".contact-direct").last();
+    await link.focus();
+    await page.waitForTimeout(700);
+    for (let stop = 0; stop < 9; stop += 1) {
+      await page.keyboard.press(engine === "webkit" ? "Alt+Tab" : "Tab");
+      const look = () => page.evaluate(() => { const el = document.activeElement; const box = el.getBoundingClientRect(); return [el.name || el.className || el.tagName, Math.round(box.top), Math.round(box.bottom), Math.round(scrollY)]; });
+      const now = await look();
+      await wait(700);
+      const later = await look();
+      const header = await page.evaluate(() => Math.round(document.querySelector(".site-header").getBoundingClientRect().bottom));
+      console.log(later[1] >= header - 1 && later[2] <= 768 ? "good" : "BAD ", engine, path, name, JSON.stringify(now), "->", JSON.stringify(later), `header ${header}`);
+    }
+    await context.close();
+  }
+}
+await browser.close();

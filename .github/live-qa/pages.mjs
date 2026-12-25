@@ -121,6 +121,8 @@ await pool(jobs, Number(process.env.WORKERS ?? 4), async ([size, path]) => {
       // A picture that is hidden at this size is never asked for, so it is not waited for either.
       await Promise.all([...document.images].filter((img) => img.checkVisibility()).map((img) => { img.loading = "eager"; return Promise.race([img.decode().catch(() => {}), new Promise((done) => setTimeout(done, 9000))]); }));
       await document.fonts.ready;
+      // The line with the privacy settings joins the end of the page after the scripts start.
+      for (let round = 0; round < 60 && !document.querySelector(".analytics-settings"); round += 1) await new Promise((done) => setTimeout(done, 50));
       scrollTo(0, document.documentElement.scrollHeight);
       await new Promise((done) => setTimeout(done, 60));
     });
