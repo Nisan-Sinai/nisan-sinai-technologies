@@ -1,0 +1,29 @@
+name: One test enquiry through the live form
+
+# Temporary. It runs once, when this file is pushed to this branch, and is
+# removed right after. A re-run is skipped, so a second enquiry is never sent.
+on:
+  push:
+    branches: [claude/project-thread-o866rb]
+    paths: [.github/workflows/live-form-check.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: Send one test enquiry
+    if: github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node .github/live-form-check.mjs
+        env:
+          SITE_URL: https://nisan-sinai-technologies.vercel.app
