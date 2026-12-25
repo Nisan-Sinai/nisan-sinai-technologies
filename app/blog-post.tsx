@@ -1,10 +1,10 @@
 import { founderProfile } from "@/lib/business";
-import LanguageSwitch from "./language-switch";
 import Breadcrumbs from "./breadcrumbs";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import LatinText from "./latin-text";
 import SiteFooter from "./site-footer";
+import SiteHeader from "./site-header";
 import { getContent } from "@/lib/content";
 import { formatPostDate, getPost, getPosts } from "@/lib/blog";
 import { forwardArrow, localePath, type Locale } from "@/lib/i18n";
@@ -35,13 +35,12 @@ export default function BlogPost({
         {t.skipLink}
       </a>
 
+      <SiteHeader locale={locale} path={`/blog/${post.slug}`} />
+
       <main className="legal-page" id="post-content">
-        <div className="article-tools">
-          <Link className="legal-back" href={localePath(locale, "/blog")}>
-            {t.blog.back} <span aria-hidden="true">{forwardArrow(locale)}</span>
-          </Link>
-          <LanguageSwitch locale={locale} path={`/blog/${post.slug}`} />
-        </div>
+        <Link className="legal-back" href={localePath(locale, "/blog")}>
+          {t.blog.back} <span aria-hidden="true">{forwardArrow(locale)}</span>
+        </Link>
         <Breadcrumbs locale={locale} items={[
           { name: `${t.brand.name} ${t.brand.suffix}`, path: localePath(locale, "/") },
           { name: t.blog.kicker, path: localePath(locale, "/blog") },

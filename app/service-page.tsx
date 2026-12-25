@@ -6,9 +6,9 @@ import { localePath, type Locale } from "@/lib/i18n";
 import { buildPageMetadata, siteUrl } from "@/lib/seo-metadata";
 import { servicePath, services, type ServiceSlug } from "@/lib/services";
 import Breadcrumbs from "./breadcrumbs";
-import LanguageSwitch from "./language-switch";
 import LatinText from "./latin-text";
 import SiteFooter from "./site-footer";
+import SiteHeader from "./site-header";
 
 export function buildServiceMetadata(locale: Locale, slug: ServiceSlug) {
   const { title, description } = services[slug][locale];
@@ -44,8 +44,8 @@ export default function ServicePage({ locale, slug }: { locale: Locale; slug: Se
   return (
     <>
       <a className="skip-link" href="#service-content">{t.skipLink}</a>
+      <SiteHeader locale={locale} path={path} />
       <main className="legal-page" id="service-content">
-        <div className="article-tools"><LanguageSwitch locale={locale} path={path} /></div>
         <Breadcrumbs locale={locale} items={[
           { name: `${t.brand.name} ${t.brand.suffix}`, path: home },
           { name: title, path: localePath(locale, path) },
