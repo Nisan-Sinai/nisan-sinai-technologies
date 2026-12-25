@@ -117,4 +117,47 @@ if (part === "keys") {
     await context.close();
   }
 }
+if (part === "quick") {
+  // How soon after opening a guide can "back" still land in the wrong place?
+  for (const [size, options] of [["phone", PHONE], ["computer", DESKTOP]].filter(([size]) => !only || size === only)) for (const pause of [0, 40, 80, 120, 200, 300, 450]) {
+    const results = [];
+    for (let round = 0; round < 4; round += 1) {
+      const { context, page } = await open(options, "/");
+      const card = page.locator(".post-card a").first();
+      await card.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(800);
+      const from = await page.evaluate(() => scrollY);
+      // Counted inside the page from the moment the guide is drawn, as a visitor would see it.
+      await page.evaluate((pause) => { const wait = () => document.querySelector(".hero") ? requestAnimationFrame(wait) : setTimeout(() => history.back(), pause); requestAnimationFrame(wait); }, pause);
+      await card.click();
+      await page.waitForTimeout(1500);
+      const back = await page.evaluate(() => [Math.round(scrollY), location.pathname]);
+      results.push(Math.abs(back[0] - from) < 40 && back[1] === "/" ? "ok" : `${Math.round(from)}->${back}`);
+      await context.close();
+    }
+    console.log(results.every((result) => result === "ok") ? "good" : "BAD ", engine, size, `back ${pause}ms after the guide appears:`, results.join(", "));
+  }
+}
+
+if (part === "speed") {
+  // Frames in two seconds, and how long the page needs to answer a click, with each accessibility tool.
+  const none = { largeText: false, highContrast: false, underlineLinks: false, reduceMotion: false };
+  for (const [name, tools, media] of [["nothing", none], ["device asks for less movement", none, "reduce"], ["larger text", { ...none, largeText: true }], ["less movement", { ...none, reduceMotion: true }], ["larger text + less movement", { ...none, largeText: true, reduceMotion: true }], ["all four", { largeText: true, highContrast: true, underlineLinks: true, reduceMotion: true }]]) for (const path of ["/", "/blog/website-cost-israel"]) {
+    const context = await browser.newContext({ ...DESKTOP, reducedMotion: media ?? "no-preference" });
+    await context.addInitScript((tools) => { localStorage.setItem("public-analytics-consent-v1", "denied"); localStorage.setItem("nisan-sinai-accessibility", JSON.stringify(tools)); }, tools);
+    const page = await context.newPage();
+    page.setDefaultTimeout(15_000);
+    const start = Date.now();
+    try {
+      await page.goto(BASE + path);
+      const loaded = Date.now() - start;
+      const frames = await page.evaluate(() => new Promise((done) => { let count = 0; const start = performance.now(); (function tick() { count += 1; if (performance.now() - start < 2000) requestAnimationFrame(tick); else done(count); })(); }));
+      const running = await page.evaluate(() => document.getAnimations().filter((item) => item.playState === "running").length);
+      const before = Date.now();
+      await page.locator('button[aria-controls="accessibility-tools"]').click();
+      console.log(engine, path, name, JSON.stringify({ loaded, frames, running, click: Date.now() - before }));
+    } catch (error) { console.log("BAD ", engine, path, name, error.message.split("\n")[0], Date.now() - start); }
+    await context.close();
+  }
+}
 await browser.close();

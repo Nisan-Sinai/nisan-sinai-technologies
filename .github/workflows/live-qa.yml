@@ -19,12 +19,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: form-webkit, os: ubuntu-latest, engine: webkit, run: "node $D form webkit phone & node $D form webkit computer & node $D keys webkit & wait" }
-          - { name: form-webkit-mac, os: macos-latest, engine: webkit, run: "node $D form webkit phone & node $D form webkit computer & node $D keys webkit & wait" }
-          - { name: back-firefox, os: ubuntu-latest, engine: firefox, run: "node $D back firefox phone & node $D back firefox computer & wait" }
-          - { name: back-webkit-mac, os: macos-latest, engine: webkit, run: "node $D back webkit phone & node $D back webkit computer & wait" }
+          - { name: form-webkit-mac, os: macos-latest, engine: webkit, run: "node $D form webkit phone & node $D form webkit computer & wait" }
+          - { name: flows-webkit-mac, os: macos-latest, engine: webkit, run: "WORKERS=3 node $Q/flows.mjs webkit" }
+          - { name: flows-webkit, os: ubuntu-latest, engine: webkit, run: "node $Q/flows.mjs webkit" }
+          - { name: pages-webkit, os: ubuntu-latest, engine: webkit, run: "node $Q/pages.mjs webkit 390,820" }
+          - { name: quick-firefox, os: ubuntu-latest, engine: firefox, run: "node $D quick firefox phone & node $D quick firefox computer & wait" }
+          - { name: quick-webkit-mac, os: macos-latest, engine: webkit, run: "node $D quick webkit phone & node $D quick webkit computer & wait" }
+          - { name: speed-webkit, os: ubuntu-latest, engine: webkit, run: "node $D speed webkit; echo LIVE; BASE_URL=https://nisan-sinai-technologies.vercel.app node $D speed webkit" }
+          - { name: speed-webkit-mac, os: macos-latest, engine: webkit, run: "node $D speed webkit; echo LIVE; BASE_URL=https://nisan-sinai-technologies.vercel.app node $D speed webkit" }
     env:
       D: .github/live-qa/diag.mjs
+      Q: .github/live-qa
       BASE_URL: http://127.0.0.1:3100
       NEXT_TELEMETRY_DISABLED: 1
       SUPABASE_URL: https://qa-only.supabase.co
