@@ -22,14 +22,13 @@ function makeRoom(strip: HTMLElement) {
   });
   observer.observe(strip);
 
-  // Safari leaves a link that is already on the screen in its place, even under the strip.
+  // Safari does not count this room when the keyboard moves on. It leaves a link
+  // under the strip where it is, and brings any other to the middle of the window.
   const onFocus = ({ target }: FocusEvent) => {
-    if (!(target instanceof Element) || strip.contains(target)) return;
-    const box = target.getBoundingClientRect();
-    const cover = strip.getBoundingClientRect();
-    const hidden = box.top >= cover.top && box.bottom <= cover.bottom
-      && box.left >= cover.left && box.right <= cover.right;
-    if (hidden) target.scrollIntoView({ block: 'nearest' });
+    if (!(target instanceof Element) || !target.matches(':focus-visible') || strip.contains(target)) return;
+    const { left, top, width, height } = target.getBoundingClientRect();
+    const seen = document.elementFromPoint(left + width / 2, top + height / 2);
+    if (!seen || strip.contains(seen)) target.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   };
   document.addEventListener('focusin', onFocus);
 

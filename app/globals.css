@@ -3256,6 +3256,10 @@ h2 {
 @media (max-width: 53.75em) {
   .analytics-consent { bottom: calc(max(0.85rem, env(safe-area-inset-bottom)) + 3.35rem + 0.65rem); padding: 16px; }
 }
+/* A phone on its side has room next to the button, and none to spare above it. */
+@media (min-width: 35em) and (max-width: 53.75em) and (max-height: 29em) {
+  .analytics-consent { bottom: max(0.85rem, env(safe-area-inset-bottom)); inset-inline-start: calc(clamp(0.75rem, 2vw, 1.25rem) + 3.35rem + 0.65rem); }
+}
 .analytics-consent h2 { font-size: 19px; color: #fff; margin: 0 0 8px; }
 .analytics-consent p { line-height: 1.65; margin: 8px 0; }
 .analytics-consent a { color: #c3e5ff; text-decoration: underline; }

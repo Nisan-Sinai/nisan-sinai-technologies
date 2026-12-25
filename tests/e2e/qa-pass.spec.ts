@@ -250,21 +250,34 @@ test("Windows high contrast shows the edge of the send button", async ({ page })
 test.describe("before the visitor answers the consent strip", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
+  test("a phone held sideways still shows the page", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "desktop-chromium");
+    for (const path of ["/", "/en"]) {
+      for (const [width, height] of [[667, 375], [844, 390], [932, 430]]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        const strip = (await page.locator(".analytics-consent").boundingBox())!;
+        const button = (await page.locator('button[aria-controls="accessibility-tools"]').boundingBox())!;
+        const header = (await page.locator(".site-header").boundingBox())!;
+        expect(strip.y - header.height, `${path} ${width}x${height}`).toBeGreaterThan(100);
+        expect(strip.x + strip.width <= button.x || button.x + button.width <= strip.x, `${path} ${width}x${height}`).toBe(true);
+      }
+    }
+  });
+
   test("nothing that the keyboard reaches hides under it", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     for (const path of ["/", "/blog/website-cost-israel"]) {
       await page.goto(path);
-      await expect(page.locator(".analytics-consent")).toBeVisible();
+      await expect(page.locator("html")).toHaveAttribute("style", /--consent-room/);
       const hidden = await page.evaluate(() => {
         const strip = document.querySelector(".analytics-consent")!;
-        const cover = strip.getBoundingClientRect();
         return [...document.querySelectorAll<HTMLElement>("a[href], button, input, select, textarea, summary")]
           .filter((element) => {
-            if (strip.contains(element)) return false;
             element.focus();
-            const box = element.getBoundingClientRect();
-            return document.activeElement === element
-              && box.top >= cover.top && box.bottom <= cover.bottom && box.left >= cover.left && box.right <= cover.right;
+            const { left, top, width, height } = element.getBoundingClientRect();
+            return document.activeElement === element && !strip.contains(element)
+              && strip.contains(document.elementFromPoint(left + width / 2, top + height / 2));
           })
           .map((element) => element.outerHTML.slice(0, 80));
       });
