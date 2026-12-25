@@ -3301,8 +3301,6 @@ h2 {
 .analytics-privacy button:focus-visible, .analytics-consent a:focus-visible { outline: 3px solid #4dc6ff; outline-offset: 3px; }
 
 /* Server-rendered article navigation; logical properties preserve RTL/LTR. */
-.article-tools { display: flex; align-items: center; gap: 1rem; margin-block-end: 1rem; }
-.article-tools .language-switch { margin-inline-start: auto; }
 .breadcrumbs { margin-block: 1rem 2rem; font-size: .875rem; }
 .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: .5rem 1rem; list-style: none; padding: 0; }
 .breadcrumbs li { min-width: 0; overflow-wrap: anywhere; }

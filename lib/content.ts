@@ -37,7 +37,6 @@ export type LegalSection = { title: string; body?: string; items?: string[] };
 export type LegalDocument = {
   metaTitle: string;
   metaDescription: string;
-  back: string;
   kicker: string;
   title: string;
   updated: string;
@@ -635,7 +634,6 @@ const he: SiteContent = {
     metaTitle: "מדיניות פרטיות | ניסן סיני טכנולוגיות",
     metaDescription:
       "איזה מידע נאסף באתר ניסן סיני טכנולוגיות, למה הוא משמש, למי הוא מועבר ואילו זכויות עומדות לך לפי חוק הגנת הפרטיות.",
-    back: "חזרה לאתר",
     kicker: "פרטיות",
     title: "מדיניות פרטיות",
     updated: "עודכן לאחרונה: 15 באוקטובר 2026",
@@ -699,7 +697,6 @@ const he: SiteContent = {
     metaTitle: "הצהרת נגישות | ניסן סיני טכנולוגיות",
     metaDescription:
       "הצהרת הנגישות של אתר ניסן סיני טכנולוגיות: התקן שלפיו האתר נבנה, ההתאמות שבוצעו ופרטי רכז הנגישות.",
-    back: "חזרה לאתר",
     kicker: "נגישות",
     title: "הצהרת נגישות",
     updated: "עודכן לאחרונה: 12 באוגוסט 2026",
@@ -1158,7 +1155,6 @@ const en: SiteContent = {
     metaTitle: "Privacy policy | Nisan Sinai Technologies",
     metaDescription:
       "What the Nisan Sinai Technologies site collects, what it is used for, who it is shared with, and the rights you hold under Israeli privacy law.",
-    back: "Back to the site",
     kicker: "Privacy",
     title: "Privacy policy",
     updated: "Last updated: 25 December 2026",
@@ -1222,7 +1218,6 @@ const en: SiteContent = {
     metaTitle: "Accessibility statement | Nisan Sinai Technologies",
     metaDescription:
       "The accessibility statement for the Nisan Sinai Technologies site: the standard it was built to, the adjustments made, and the accessibility coordinator's details.",
-    back: "Back to the site",
     kicker: "Accessibility",
     title: "Accessibility statement",
     updated: "Last updated: 12 August 2026",

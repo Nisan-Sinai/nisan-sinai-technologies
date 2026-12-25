@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The logo and the menu at the top of the blog and of the service pages.
+// The logo and the menu at the top of the pages around the home page.
 
 const LANGUAGES = [
   { home: "/", prefix: "", other: "/en" },
   { home: "/en", prefix: "/en", other: "" },
 ];
-const INNER_PAGES = ["/blog", "/blog/website-cost-israel", "/services/website-development"];
+const INNER_PAGES = ["/blog", "/blog/website-cost-israel", "/services/website-development", "/privacy", "/accessibility"];
 
 const menuOf = (page: Page) => page.locator(".desktop-nav a")
   .evaluateAll((links) => links.map((link) => ({ label: link.textContent, href: link.getAttribute("href")! })));
@@ -30,7 +30,7 @@ async function restingPlace(page: Page) {
   return place;
 }
 
-test("the blog and the service pages carry the menu of the home page", async ({ page }) => {
+test("every inner page carries the menu of the home page", async ({ page }) => {
   for (const { home, prefix, other } of LANGUAGES) {
     await page.goto(home);
     const homeMenu = await menuOf(page);
@@ -67,6 +67,11 @@ test("the menu marks the part of the site the visitor is in", async ({ page }) =
     await expect(marked, path).toHaveAttribute("aria-current", value);
     await expect(marked, path).toHaveCSS("text-decoration-line", "underline");
   }
+
+  // The two policies are not in the menu.
+  await page.goto("/privacy");
+  await expect(page.locator(".desktop-nav a")).not.toHaveCount(0);
+  await expect(page.locator(".desktop-nav [aria-current]")).toHaveCount(0);
 });
 
 test("a menu link leads from a guide to the home page, and 'back' to the same line", async ({ page }) => {

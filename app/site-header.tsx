@@ -7,9 +7,9 @@ import { getContent } from "@/lib/content";
 import { forwardArrow, localePath, type Locale } from "@/lib/i18n";
 
 /**
- * The logo and the menu at the top of the home page, the blog and the service
- * pages. The home page gives no path, and its links stay inside the page. On the
- * other pages the same links lead to the sections of the home page.
+ * The logo and the menu at the top of every public page but the 404. The home
+ * page gives no path, and its links stay inside the page. On the other pages the
+ * same links lead to the sections of the home page.
  */
 export default function SiteHeader({ locale, path }: { locale: Locale; path?: string }) {
   const t = getContent(locale);
