@@ -20,11 +20,9 @@ jobs:
       matrix:
         include:
           - { name: strip-webkit, os: ubuntu-latest, engine: webkit, run: "node $Q/consent.mjs webkit" }
-          - { name: strip-webkit-mac, os: macos-latest, engine: webkit, run: "node $Q/consent.mjs webkit" }
-          - { name: strip-firefox, os: ubuntu-latest, engine: firefox, run: "node $Q/consent.mjs firefox" }
-          - { name: new-mac-1, os: macos-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts qa-pass accessibility-menu analytics-consent site-check-fixes --shard=1/2 --workers 2" }
-          - { name: new-mac-2, os: macos-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts qa-pass accessibility-menu analytics-consent site-check-fixes --shard=2/2 --workers 2" }
-          - { name: new-webkit, os: ubuntu-latest, engine: webkit, run: "npx playwright test --config $Q/cross.config.ts qa-pass analytics-consent -g 'consent|menu link' --workers 1" }
+          - { name: strip-webkit-mac, os: macos-latest, engine: webkit, run: "node $Q/consent.mjs webkit; npx playwright test --config $Q/cross.config.ts qa-pass analytics-consent site-check-fixes -g consent --workers 2" }
+          - { name: strip-firefox, os: ubuntu-latest, engine: firefox, run: "node $Q/consent.mjs firefox; npx playwright test --config $Q/cross.config.ts qa-pass analytics-consent site-check-fixes -g consent --workers 2" }
+          - { name: flows-mac, os: macos-latest, engine: webkit, run: "WORKERS=3 node $Q/flows.mjs webkit" }
     env:
       D: .github/live-qa/diag.mjs
       ENGINE: ${{ matrix.engine }}
