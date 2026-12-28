@@ -59,7 +59,7 @@
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",
     "vinext": "0.2.1",
-    "vite": "8.4.4",
+    "vite": "8.4.5",
     "vitest": "4.1.12",
     "wrangler": "4.176.0"
   },
@@ -67,8 +67,8 @@
     "@esbuild-kit/core-utils": {
       "esbuild": "0.25.12"
     },
-    "baseline-browser-mapping": "2.11.45",
-    "browserslist": "4.29.6",
+    "baseline-browser-mapping": "2.11.46",
+    "browserslist": "4.30.0",
     "fast-uri": "3.1.9",
     "image-size": "2.4.0",
     "sharp": "0.35.6",
